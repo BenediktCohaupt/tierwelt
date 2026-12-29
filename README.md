@@ -41,4 +41,6 @@ Die Listen zeigen beobachtete Arten. Eine Art kann fehlen, obwohl sie dort lebt.
 - `bau/`: Skripte, die die Kartendaten erzeugen (`geo.py <Rohdaten> <Ziel>`)
 - Repository `tierwelt-daten`, Zweig `sync`: `state.json` mit den gesehenen Tieren
 
+Stand, Entscheidungen und offene Punkte stehen in [ARBEITSPROTOKOLL.md](ARBEITSPROTOKOLL.md).
+
 Wie die App Anfragen begrenzt und Eingaben prüft, steht in [SECURITY.md](SECURITY.md).
