@@ -16,7 +16,7 @@ Von Claude aus dem Auftrag abgeleitet (Annahme):
 ## Etappen
 - **1.0 / 1.1 (29.12.2026):** App gebaut und veröffentlicht, deutsche Namen in allen Ländern, Wale verständlicher eingeordnet.
 - **1.2 (29.12.2026):** Abgleich mit den neuen Appbuilder-Punkten. Blättern und Randwischen folgen dem Finger, nehmen Schwung mit und lassen sich anhalten; die Weltkugel federt an den Zoomgrenzen. Weniger Transparenz wird beachtet. Fotografen stehen auch bei Tieren aus „Gesehen“ am Bild. Suchmaschinen werden gebeten, die Seite nicht aufzunehmen.
-- **1.3 (29.12.2026):** Design-Check aller Bildschirme. Hinweise auf der Karte lesbar, Steckbrief mit Namensleiste beim Scrollen, Ortswahl mit fester Höhe, Städtesuche über den Ortsnamen in „Hier“, zweispaltige Listen am PC.
+- **1.3 (29.12.2026):** Design-Check aller Bildschirme. Hinweise auf der Karte lesbar, Steckbrief mit Namensleiste beim Scrollen, Ortswahl mit fester Höhe, Städtesuche über den Ortsnamen in „Hier“, zweispaltige Listen am PC. Steckbriefe auf Benedikts Wunsch im Blocksatz mit Silbentrennung.
 
 ## Entscheidungen
 - „Gesehen“ und die Standortfrage zeigen im Kopf die Erde, weil sie nicht zu einem einzelnen Ort gehören.
