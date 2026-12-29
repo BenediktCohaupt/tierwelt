@@ -1,7 +1,8 @@
 // Offline-Start: App-Dateien zuerst aus dem Netz, ohne oder bei sehr langsamer Verbindung aus dem Cache.
 // Bei JEDER Änderung die Version hochzählen, sonst sehen Geräte die alte App.
+// Dieselbe Nummer steht in app.js (VERSION), in index.html (app.js?v=…) und unten in DATEIEN.
 const PFX = 'tierwelt-', APP = PFX + 'app-v5', GEDULD = 3000;
-const DATEIEN = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'erde.jpg', 'geo.json', 'gebiete.json'];
+const DATEIEN = ['./', 'index.html', 'app.js?v=1.4', 'manifest.webmanifest', 'icon-192.png', 'erde.jpg', 'geo.json', 'gebiete.json'];
 
 // Fehlt eine Datei, bleibt die alte Version samt Cache in Betrieb und der Browser versucht es später erneut.
 self.addEventListener('install', e => {
