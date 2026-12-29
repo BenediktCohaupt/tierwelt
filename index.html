@@ -203,10 +203,14 @@ const _fetch=window.fetch.bind(window),rlQ={};let ghLimitUntil=0;
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 async function rlWait(h,sig){const r=RL[h],q=rlQ[h]||(rlQ[h]=[]);
   for(;;){if(sig&&sig.aborted)throw new DOMException('Abgebrochen','AbortError');const now=Date.now();while(q.length&&now-q[0]>=r.per)q.shift();if(q.length<r.max){q.push(now);return}await pause(Math.min(400,r.per-(now-q[0])+5))}}
+/* Ein Abruf samt Inhalt mit Zeitlimit, damit nichts endlos lädt */
+async function abruf(url,init,ms){const ab=new AbortController(),sig=init.signal,weg=()=>ab.abort();let zeit=false;const t=setTimeout(()=>{zeit=true;ab.abort()},ms);if(sig){if(sig.aborted)weg();else sig.addEventListener('abort',weg)}
+  try{const r=await _fetch(url,{...init,signal:ab.signal}),tx=await r.text();return{ok:r.ok,status:r.status,headers:r.headers,json:async()=>JSON.parse(tx)}}
+  catch(e){throw zeit?new Error('Zeitlimit überschritten'):e}finally{clearTimeout(t);if(sig)sig.removeEventListener('abort',weg)}}
 async function hole(url,init={}){
   const h=new URL(url).hostname;if(!RL[h])throw new Error('Dienst nicht erlaubt');
   for(let a=0;;a++){
-    await rlWait(h,init.signal);const r=await _fetch(url,init);
+    await rlWait(h,init.signal);const r=await abruf(url,init,h==='api.github.com'?40000:20000);
     const gl=h==='api.github.com'&&(r.status===403||r.status===429)&&r.headers.get('x-ratelimit-remaining')==='0';
     if(gl){const rs=+r.headers.get('x-ratelimit-reset');ghLimitUntil=rs?rs*1000:Date.now()+60000}
     if((r.status===429||r.status===503||gl)&&a<3){let w=(+r.headers.get('retry-after')||0)*1000;if(gl)w=Math.max(w,ghLimitUntil-Date.now());if(w>20000)return r;await pause(w||800*2**a);continue}
