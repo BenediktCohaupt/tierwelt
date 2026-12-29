@@ -111,6 +111,7 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}.err{co
 .li .pbx{height:4px;margin-top:6px}
 .sec{font-size:17px;font-weight:700;letter-spacing:-.02em;margin:18px 0 4px}
 .empty{text-align:center;color:var(--mute);padding:40px 16px;max-width:46ch;margin:0 auto}.empty b{display:block;color:var(--ink);font-size:18px;letter-spacing:-.02em;margin-bottom:6px}.mehr .empty{font-size:15px}.empty .ic{width:44px;height:44px;margin:0 auto 14px;color:var(--acc);stroke-width:1.6}.empty .ib{margin-top:16px;width:min(100%,300px)}.empty .ib+.ib{margin-top:8px}.empty .err:empty{display:none}.empty .err{margin-top:14px}
+#pgGesehen .li{content-visibility:auto;contain-intrinsic-size:auto 64px}
 /* ---- Schwebende Leiste ---- */
 .fade{position:absolute;left:0;right:0;bottom:0;height:calc(var(--tbh) + 22px);z-index:29;pointer-events:none;background:linear-gradient(transparent,var(--bg) 78%)}
 .tabbar{position:fixed;left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));bottom:var(--tbb);max-width:440px;margin:0 auto;height:var(--tbs);padding:0 6px;display:flex;align-items:center;border-radius:32px;background:var(--glass);backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);box-shadow:inset 0 0 0 1px #ffffff17,0 10px 30px #0009;z-index:30}
@@ -118,7 +119,7 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}.err{co
 .tb.kugel .sc{width:54px;height:54px;border-radius:50%;background:var(--acc);color:var(--onacc);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px #5ecf8a40}.tb.kugel .ic{width:28px;height:28px}
 .tbi{position:absolute;top:6px;height:52px;left:var(--l,0);right:var(--r,0);border-radius:26px;background:#ffffff14;opacity:0;transition:left .3s var(--ease),right .3s var(--ease),opacity .2s}
 /* ---- Steckbrief ---- */
-.ov{touch-action:pan-y;position:absolute;inset:0;z-index:40;background:#08080bf6;opacity:0;transition:opacity .25s}.ov.on{opacity:1}
+.ov{touch-action:pan-y;position:absolute;inset:0;z-index:40;background:#08080bf6;opacity:0;transition:opacity .25s}.ov:not(.on){pointer-events:none}.ov.on{opacity:1}
 .sb,.nb{position:absolute;inset:0;touch-action:pan-y}.nb{overflow:hidden;pointer-events:none}.sb{overflow-y:auto;overscroll-behavior:contain;transform-origin:0 0}
 .sb .in,.nb .in{max-width:640px;margin:0 auto;min-height:100%;background:var(--bg);padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 .sb .bild,.nb .bild{aspect-ratio:1/1;max-height:58vh}.sb .kr{position:absolute;left:0;right:0;bottom:0;padding:24px 14px 8px;font-size:11px;color:#ffffffc9;background:linear-gradient(transparent,#000a)}
@@ -223,7 +224,7 @@ const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okImg=u=>typeof u==='string'&&/^https:\/\/inaturalist-open-data\.s3\.amazonaws\.com\/photos\/\d+\/[a-z]+\.[a-z]{3,4}$/i.test(u);
 const LS={get(k,d){try{const v=localStorage.getItem(PFX+'.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(PFX+'.'+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(PFX+'.'+k)}catch(e){}}};
-const nf=new Intl.NumberFormat('de-DE'),zahl=n=>nf.format(n),df=new Intl.DateTimeFormat('de-DE',{dateStyle:'medium'});
+const nf=new Intl.NumberFormat('de-DE'),zahl=n=>nf.format(n),df=new Intl.DateTimeFormat('de-DE',{dateStyle:'medium'}),ABC=new Intl.Collator('de').compare,TG={},tagText=s=>TG[s]||(TG[s]=df.format(new Date(s+'T12:00')));
 const str=(v,m)=>typeof v==='string'?v.slice(0,m):'',int=(v,a,b)=>{v=Math.round(+v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):a};
 const normS=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,' ').trim();
 const ruhig=matchMedia('(prefers-reduced-motion:reduce)');
@@ -504,8 +505,8 @@ async function nachladen(){const L=LI;if(!L||L.laedt||L.ende)return;L.laedt=true
     [...neuT.values()].sort((a,b)=>b.z-a.z).forEach(t=>{if(fr&&fr.has(t.id))t.e=1;const alt=S.items[t.id];if(alt&&t.n&&alt.n!==t.n){alt.n=t.n;change(t.id)}if(!L.it.has(t.id))L.it.set(t.id,t)});
     L.seite=s;L.ende=L.voll.every(Boolean)||s*pp>=10000;if(qs.length===1){L.ges=int(r[0].total_results,0,1e7);if(!L.mon&&L.A.id!=='P'){const z=zahlen(L.A)||{};if(!z.n||z.n[L.g]!==L.ges){merkZahl(L.A,{n:{...(z.n||{}),[L.g]:L.ges}});chips(true)}}}
   }catch(e){if(e.name==='AbortError'||LI!==L||L.ab!==ab)return;L.fehler=navigator.onLine?'Die Artendatenbank antwortet gerade nicht.':'Du bist offline. Die Artenlisten brauchen Internet.'}
-  L.laedt=false;zeigeListe();ersatzBilder([...L.it.values()],ab.signal,t=>{const b=$(`#lG .tk[data-id="${t.id}"] .bild`);if(b)b.outerHTML=bildH(t.p)});if(!L.ende&&!L.fehler&&lyL.scrollHeight<lyL.clientHeight*1.5)nachladen()}
-function gefiltert(){const q=normS(LI.q);let l=[...LI.it.values()];if(q)l=l.filter(t=>normS(t.n+' '+t.s).includes(q));if(LI.sort==='n')l.sort((a,b)=>(a.n||'~'+a.s).localeCompare(b.n||'~'+b.s,'de'));if(LI.sort==='u')l=l.filter(t=>!S.items[t.id]);return l}
+  L.laedt=false;zeigeListe();ersatzBilder([...L.it.values()],ab.signal,t=>{const b=$(`#lG .tk[data-id="${t.id}"] .bild`);if(b)b.outerHTML=bildH(t.p)});if(!L.ende&&!L.fehler&&lyL.scrollHeight<lyL.clientHeight*1.5&&(!(L.q||L.sort==='u')||--L.auto>0))nachladen()}
+function gefiltert(){const q=normS(LI.q);let l=[...LI.it.values()];if(q)l=l.filter(t=>normS(t.n+' '+t.s).includes(q));if(LI.sort==='n')l.sort((a,b)=>ABC(a.n||'~'+a.s,b.n||'~'+b.s));if(LI.sort==='u')l=l.filter(t=>!S.items[t.id]);return l}
 const bildH=(p,alt)=>p?`<span class="bild"><img src="${esc(p)}" alt="${esc(alt||'')}" loading="lazy" decoding="async"><span class="ph">${ic('pfote')}Kein Bild</span></span>`:`<span class="bild leer"><span class="ph">${ic('pfote')}Kein freies Bild</span></span>`;
 const karte=t=>`<div class="tk" data-id="${t.id}"><button aria-label="Steckbrief ${esc(t.n||t.s)}">${bildH(t.p)}<span class="tx"><b>${esc(t.n||t.s)}</b>${t.n?`<i>${esc(t.s)}</i>`:'<i>kein deutscher Name</i>'}</span></button>${t.e?'<span class="bdg">Eingeschleppt</span>':''}<button class="chk ${S.items[t.id]?'on':''}" aria-pressed="${!!S.items[t.id]}" aria-label="Gesehen: ${esc(t.n||t.s)}">${ic('haken')}</button></div>`;
 function zeigeListe(){const l=gefiltert(),G=$('#lG');if(!G)return;const da=[...G.children].map(x=>+x.dataset.id);
@@ -518,7 +519,7 @@ function listenFuss(n=gefiltert().length){const L=LI,m=$('#lM'),s=$('#lSum'),g=G
   else if(!n)m.innerHTML=`<div class="empty"><b>Kein Treffer</b>Gesucht wird nur in den geladenen Arten.${L.ende?'':'<br><button class="ib" id="lMehr">Weitere Arten laden</button>'}</div>`;
   else m.innerHTML=L.ende?'':'<button class="ib" id="lMehr">Mehr laden</button>';
   if(L.laedt&&!L.it.size&&!$('#lG').children.length)$('#lG').innerHTML='<div class="tk" data-id="0"><span class="bild"></span><span class="tx"><b>&nbsp;</b><i>&nbsp;</i></span></div>'.repeat(6);
-  const b=$('#lNoch')||$('#lMehr');if(b)b.onclick=nachladen}
+  const b=$('#lNoch')||$('#lMehr');if(b)b.onclick=()=>{L.auto=5;nachladen()}} // mit Filter höchstens fünf Seiten je Tipp
 lyL.addEventListener('scroll',()=>{if(LI&&!LI.fehler&&lyL.scrollTop+lyL.clientHeight>lyL.scrollHeight-900)nachladen()},{passive:true});
 lyL.addEventListener('click',e=>{const k=e.target.closest('.tk');if(!k||!LI)return;const t=LI.it.get(+k.dataset.id);if(!t)return;if(e.target.closest('.chk'))haken(t);else steckbrief(t,k,gefiltert())});
 
@@ -530,10 +531,11 @@ function hakenUI(id){const an=!!S.items[id];$$(`.tk[data-id="${id}"] .chk`).forE
 
 /* ==================== Steckbrief ==================== */
 let DT=null,DL=[],dAb=null;const ov=$('#ov'),sb=$('#sb');
-function steckbrief(t,el,liste){DL=liste&&liste.length?liste:[t];const neuAuf=ov.hidden;ov._von=el&&el.isConnected?el:null;ov.hidden=false;fuelle(t);
+let ovNr=0; // ein neu geöffneter Steckbrief darf vom Schließen des vorigen nicht mehr verschwinden
+function steckbrief(t,el,liste){DL=liste&&liste.length?liste:[t];const neuAuf=ov.hidden||!ov.classList.contains('on');ovNr++;if(neuAuf)sb.getAnimations().forEach(a=>a.cancel());ov._von=el&&el.isConnected?el:null;ov.hidden=false;fuelle(t);
   if(neuAuf){requestAnimationFrame(()=>ov.classList.add('on'));$('#ovx').focus({preventScroll:true});if(ov._von&&!ruhig.matches){const r=ov._von.getBoundingClientRect(),b=ov.getBoundingClientRect(),w=Math.min(640,b.width),x0=(b.width-w)/2,k=r.width/w;sb.animate([{transform:`translate(${r.left-b.left-x0*k}px,${r.top-b.top}px) scale(${k})`,clipPath:`inset(0 0 ${Math.max(0,b.height-r.height/k)}px 0 round 40px)`},{transform:'none',clipPath:'inset(0 0 0 0 round 0)'}],{duration:450,easing:'cubic-bezier(.2,.8,.2,1)'})}}
   unten()}
-function zuSteckbrief(){if(ov.hidden)return;if(dAb)dAb.abort();const von=zug&&zug.rand&&zug.x?`translateX(${zug.x}px)`:'none';zugWeg();ov.classList.remove('on');$('#ovT').classList.remove('on');const el=ov._von;const fertig=()=>{ov.hidden=true;sb.innerHTML='';DT=null;unten()};
+function zuSteckbrief(){if(ov.hidden)return;if(dAb)dAb.abort();const von=zug&&zug.rand&&zug.x?`translateX(${zug.x}px)`:'none';zugWeg();ov.classList.remove('on');$('#ovT').classList.remove('on');const el=ov._von,nr=++ovNr;const fertig=()=>{if(nr!==ovNr)return;ov.hidden=true;sb.innerHTML='';DT=null;unten()};
   if(el&&el.isConnected&&!ruhig.matches){const r=el.getBoundingClientRect(),b=ov.getBoundingClientRect(),w=Math.min(640,b.width),x0=(b.width-w)/2,k=r.width/w;sb.animate([{transform:von,clipPath:'inset(0 0 0 0 round 0)'},{transform:`translate(${r.left-b.left-x0*k}px,${r.top-b.top}px) scale(${k})`,clipPath:`inset(0 0 ${Math.max(0,b.height-r.height/k)}px 0 round 40px)`}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=fertig}else{if(von!=='none'&&!ruhig.matches)sb.animate([{transform:von},{transform:'translateX(100%)'}],{duration:220,easing:'ease-out'});setTimeout(fertig,ruhig.matches?0:200)}}
 /* „(c) Name, some rights reserved (CC BY-NC), uploaded by Name“ → „© Name, CC BY-NC“ */
 const fotoK=k=>{const m=k.match(/^(\(c\)\s*)?(.+?),\s*(?:some|no) rights reserved\s*\((CC[^)]*)\)/i);return m?(m[1]?'© ':'')+m[2]+', '+m[3]:k.replace(/^\(c\)\s*/i,'© ')};
@@ -613,7 +615,7 @@ let gesAnsicht='tiere';
 function zeigeGesehen(){const p=$('#pgGesehen'),I=S.items,ids=Object.keys(I),y=p.scrollTop;
   let h=`<div class="stk"><div class="seg" id="gS" role="group" aria-label="Ansicht"><button data-v="tiere" class="${gesAnsicht==='tiere'?'on':''}">Tiere</button><button data-v="laender" class="${gesAnsicht==='laender'?'on':''}">Länder</button></div></div><div class="spalten">`;
   if(!ids.length)h+=`<div class="empty">${ic('haken')}<b>Noch kein Tier abgehakt</b>Tippe in einer Artenliste auf den Kreis oben rechts im Bild, wenn du ein Tier selbst gesehen hast.<br><button class="ib acc" id="gLos">Tiere in meiner Nähe</button></div>`;
-  else if(gesAnsicht==='tiere'){for(const g of [...new Set([...LAND,...MEER].map(g=>g[0]))]){const l=ids.filter(i=>I[i].g===g).sort((a,b)=>(I[a].n||I[a].s).localeCompare(I[b].n||I[b].s,'de'));if(!l.length)continue;h+=`<h2 class="sec">${esc(GN[g])} <span class="klein">${l.length}</span></h2>`+l.map(i=>{const x=I[i],o=ORT[x.a]||ORT[x.c],l=ORT[x.c],wo=o&&l&&o!==l?o.n+', '+l.n:(l||o||{}).n;return`<button class="li" data-id="${i}"><span class="vb">${x.p?`<img src="${esc(x.p.replace('/medium.','/square.'))}" alt="" loading="lazy">`:ic('pfote')}</span><span class="t"><b>${esc(x.n||x.s)}</b><span>${esc([wo,x.at&&df.format(new Date(x.at+'T12:00'))].filter(Boolean).join(' · ')||x.s)}</span></span><svg class="ic pf" viewBox="0 0 24 24">${IC.weiter}</svg></button>`}).join('')}}
+  else if(gesAnsicht==='tiere'){for(const g of [...new Set([...LAND,...MEER].map(g=>g[0]))]){const l=ids.filter(i=>I[i].g===g).sort((a,b)=>ABC(I[a].n||I[a].s,I[b].n||I[b].s));if(!l.length)continue;h+=`<h2 class="sec">${esc(GN[g])} <span class="klein">${l.length}</span></h2>`+l.map(i=>{const x=I[i],o=ORT[x.a]||ORT[x.c],l=ORT[x.c],wo=o&&l&&o!==l?o.n+', '+l.n:(l||o||{}).n;return`<button class="li" data-id="${i}"><span class="vb">${x.p?`<img src="${esc(x.p.replace('/medium.','/square.'))}" alt="" loading="lazy">`:ic('pfote')}</span><span class="t"><b>${esc(x.n||x.s)}</b><span>${esc([wo,x.at&&tagText(x.at)].filter(Boolean).join(' · ')||x.s)}</span></span><svg class="ic pf" viewBox="0 0 24 24">${IC.weiter}</svg></button>`}).join('')}}
   else{const c={};ids.forEach(i=>{const k=I[i].c;if(ORT[k])c[k]=(c[k]||0)+1});const l=Object.keys(c).sort((a,b)=>c[b]-c[a]),ohne=ids.filter(i=>!ORT[I[i].c]).length;
     h+=l.map(k=>{const z=zahlen(ORT[k]),g=z&&z.ges;return`<button class="li" data-l="${k}"><span class="vb">${ic('welt')}</span><span class="t"><b>${esc(ORT[k].n)}</b><span>${g?`${zahl(c[k])} von ${zahl(g)} Arten`:`${zahl(c[k])} gesehen`}</span>${g?`<span class="pbx"><i style="width:${Math.max(1.5,Math.min(100,c[k]/g*100))}%"></i></span>`:''}</span><span class="w">${g?prozent(c[k],g):''}</span></button>`}).join('');if(ohne)h+=`<p class="klein" style="margin-top:12px">${ohne} ${ohne===1?'Tier hat':'Tiere haben'} noch kein Land. Du kannst es im Steckbrief eintragen.</p>`;
     l.filter(k=>!(zahlen(ORT[k])||{}).ges).slice(0,8).forEach(k=>ladeZahlen(ORT[k]).then(()=>{if(!p.hidden&&gesAnsicht==='laender'&&(zahlen(ORT[k])||{}).ges)zeigeGesehen()}).catch(()=>{}))}
