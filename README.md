@@ -23,7 +23,7 @@ Weltkugel mit den Tieren aller Kontinente, Länder, Naturgebiete und Meere, als 
    - „Generate token“, Schlüssel kopieren und im Passwort-Manager sichern
 2. In der App: Optionen → Einrichten → Schlüssel einfügen → **Verbinden**
 
-Ohne Schlüssel speichert die App nur auf dem jeweiligen Gerät. Bei gleichzeitigen Änderungen führt sie beide Stände zusammen.
+Ohne Schlüssel speichert die App nur auf dem jeweiligen Gerät. Bei gleichzeitigen Änderungen führt sie beide Stände zusammen. Ist die Datei bei GitHub beschädigt, hält der Abgleich an und die Liste auf dem Gerät bleibt unverändert.
 
 ## Quellen
 - Arten, Fotos, Beobachtungen: [iNaturalist](https://www.inaturalist.org) (bestätigte Beobachtungen wild lebender Tiere; angezeigt werden nur Fotos mit freier Lizenz)
@@ -36,7 +36,7 @@ Ohne Schlüssel speichert die App nur auf dem jeweiligen Gerät. Bei gleichzeiti
 Die Listen zeigen beobachtete Arten. Eine Art kann fehlen, obwohl sie dort lebt. Naturgebiete und Meere werden über mehrere Rechtecke abgefragt, die den Umriss annähern.
 
 ## Dateien
-- `index.html`: die App, `sw.js`, `manifest.webmanifest`, `icon-*.png`: Installation und Offline-Start
+- `index.html`: Aufbau und Aussehen, `app.js`: Programm, `sw.js`, `manifest.webmanifest`, `icon-*.png`: Installation und Offline-Start
 - `erde.jpg`, `geo.json`, `gebiete.json`: Satellitenbild und Grenzen
 - `bau/`: Skripte, die die Kartendaten erzeugen (`geo.py <Rohdaten> <Ziel>`)
 - Repository `tierwelt-daten`, Zweig `sync`: `state.json` mit den gesehenen Tieren

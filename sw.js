@@ -6,7 +6,7 @@ const DATEIEN = ['./', 'index.html', 'app.js?v=1.4', 'manifest.webmanifest', 'ic
 
 // Fehlt eine Datei, bleibt die alte Version samt Cache in Betrieb und der Browser versucht es später erneut.
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(APP).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'reload' })))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(APP).then(c => c.addAll(DATEIEN.map(d => new Request(d, { cache: 'no-cache' })))).then(() => self.skipWaiting()));
 });
 
 // Nur eigene Caches aufräumen: Alle Apps unter derselben Adresse teilen sich den Speicher.
