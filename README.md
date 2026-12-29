@@ -8,7 +8,7 @@ Weltkugel mit den Tieren aller Kontinente, Länder, Naturgebiete und Meere, als 
 - **Weltkugel:** Satellitenbild der Erde zum Drehen und Heranzoomen. Je nach Nähe erscheinen Kontinente und Ozeane, dann Ländergrenzen, dann Naturgebiete und Meere. Antippen öffnet die Artenliste.
 - **Arten:** Artenzahlen nach Kontinent, Ozean und Tiergruppe, dazu die Suche nach einzelnen Tieren.
 - **Gesehen:** selbst entdeckte Tiere abhaken, mit Fortschritt je Land.
-- **Hier:** Tiere im Umkreis von 25 km, für den aktuellen Monat oder das ganze Jahr.
+- **Hier:** Tiere im Umkreis von 25 km, für den aktuellen Monat oder das ganze Jahr. Ein Tipp auf den Ortsnamen oben wechselt den Ort.
 - **Steckbrief:** Foto, Maße, Schutzstatus, Aussehen, Lebensraum, Lebensweise und Beobachtungen je Monat.
 
 ## Auf dem Handy installieren
