@@ -218,7 +218,7 @@ async function json(url,sig){const r=await hole(url,{signal:sig});if(!r.ok)throw
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const okImg=u=>typeof u==='string'&&/^https:\/\/inaturalist-open-data\.s3\.amazonaws\.com\/photos\/\d+\/[a-z]+\.[a-z]{3,4}$/i.test(u);
-const LS={get(k,d){try{const v=localStorage.getItem(PFX+'.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(PFX+'.'+k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(PFX+'.'+k)}catch(e){}}};
+const LS={get(k,d){try{const v=localStorage.getItem(PFX+'.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(PFX+'.'+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(PFX+'.'+k)}catch(e){}}};
 const nf=new Intl.NumberFormat('de-DE'),zahl=n=>nf.format(n),df=new Intl.DateTimeFormat('de-DE',{dateStyle:'medium'});
 const str=(v,m)=>typeof v==='string'?v.slice(0,m):'',int=(v,a,b)=>{v=Math.round(+v);return Number.isFinite(v)?Math.min(b,Math.max(a,v)):a};
 const normS=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ß/g,'ss').replace(/[^a-z0-9]+/g,' ').trim();
@@ -262,16 +262,21 @@ function gruppeVon(t){const a=t.ancestor_ids||[];const f=LAND.find(g=>g[0]!=='re
 const MONATE=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],monat=()=>new Date().getMonth()+1;
 
 /* ---------- Daten bereinigen: ALLES von außen läuft hier durch ---------- */
+const okTag=s=>typeof s==='string'&&/^\d{4}-\d\d-\d\d/.test(s)&&!isNaN(new Date(s.slice(0,10)+'T12:00'));
 function cleanS(s){const o={v:1,items:{}};if(!s||typeof s!=='object'||!s.items||typeof s.items!=='object')return o;
   for(const id of Object.keys(s.items).slice(0,20000)){if(!/^\d{1,9}$/.test(id))continue;const x=s.items[id];if(!x||typeof x!=='object')continue;
-    o.items[id]={n:str(x.n,120),s:str(x.s,120),p:okImg(x.p)?x.p:'',g:GN[x.g]?x.g:'rest',c:/^L[A-Z0-9]{3}$/.test(x.c)?x.c:'',a:/^[KLORMD][A-Z0-9]{1,14}$/.test(x.a)?x.a:'',at:/^\d{4}-\d\d-\d\d/.test(x.at)?x.at.slice(0,10):''}}
+    o.items[id]={n:str(x.n,120),s:str(x.s,120),p:okImg(x.p)?x.p:'',g:GN.hasOwnProperty(x.g)?x.g:'rest',c:/^L[A-Z0-9]{3}$/.test(x.c)?x.c:'',a:/^[KLORMD][A-Z0-9]{1,14}$/.test(x.a)?x.a:'',at:okTag(x.at)?x.at.slice(0,10):''}}
   return o}
 /* Antwort von iNaturalist auf das eindampfen, was die App braucht */
 function cleanT(t,n){if(!t||!Number.isInteger(t.id))return null;const p=t.default_photo||{},frei=p.license_code&&okImg(p.medium_url)?p.medium_url:'';
   const name=str(t.preferred_common_name,120);return{id:t.id,s:str(t.name,120),n:name?name[0].toUpperCase()+name.slice(1):'',p:frei,k:str(p.attribution,200),g:gruppeVon(t),z:int(n,0,1e9),e:t.preferred_establishment_means==='introduced'?1:0}}
 let S=cleanS(LS.get('state',{})),CFG=LS.get('cfg',{})||{},dirty=new Set([].concat(LS.get('dirty',[])).map(String)),sha=null;
 let OPT={hd:1,...(LS.get('opt',{})||{})};
-const saveLocal=()=>{LS.set('state',S);LS.set('dirty',[...dirty])};
+/* „dirty“ erst nach der Liste sichern: Ein Eintrag ohne Tier dazu gälte beim nächsten Abgleich als gelöscht.
+   Ist der Speicher voll, macht die App zuerst ihren eigenen Zwischenspeicher frei. */
+let unterwegs=new Set(),voll=false;const sichern=()=>LS.set('state',S)&&LS.set('dirty',[...new Set([...dirty,...unterwegs])]);
+function saveLocal(){let ok=sichern();if(!ok){LS.del('zahlen');ok=sichern()}voll=!ok;
+  if(voll)setTimeout(()=>toast(verbunden()?'Der Speicher dieses Browsers ist voll. Deine Liste wird nur noch bei GitHub gespeichert.':'Nicht dauerhaft gespeichert: Der Speicher dieses Browsers ist voll. Kopiere unter Optionen die Sicherung oder richte den Abgleich ein.',9000));return ok}
 const change=id=>{dirty.add(String(id));saveLocal();kopf();schedulePush()};
 
 /* ==================== Geodaten ==================== */
@@ -655,7 +660,7 @@ $$('.ly').forEach(l=>l.addEventListener('scroll',topKnopf,{passive:true}));$('#t
 ['gesturestart','gesturechange'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault(),{passive:false}));
 
 /* ==================== Sync über GitHub (Zweig "sync", Datei state.json) ==================== */
-const BR='sync',okUser=u=>/^[a-z0-9](?:[a-z0-9-]{0,38})$/i.test(u||''),okRepo=r=>/^[\w.-]{1,100}$/.test(r||''),okTok=t=>/^(github_pat_|ghp_)[A-Za-z0-9_]{20,250}$/.test(t||'');
+const BR='sync',okUser=u=>/^[a-z0-9](?:[a-z0-9-]{0,38})$/i.test(u||''),okRepo=r=>/^[\w.-]{1,100}$/.test(r||''),okTok=t=>/^github_pat_[A-Za-z0-9_]{20,250}$/.test(t||'');
 const verbunden=()=>okUser(CFG.user)&&okRepo(CFG.repo)&&okTok(CFG.tok);
 let syncS=['','Nicht verbunden. Deine Liste liegt nur auf diesem Gerät.'];
 function syncUI(c,t){syncS=[c,t];const e=$('#oStat');if(e){e.className='stat '+c;e.lastElementChild.textContent=t}}
@@ -682,7 +687,7 @@ function zeigeOpt(){const p=$('#pgOpt'),v=verbunden();p.innerHTML=`<div class="l
 <details><summary>${v?'Verbindung ändern':'Einrichten'}</summary><ol><li>Öffne <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub: neuer Schlüssel</a>.</li><li>Repository access: „Only select repositories“ und dort <b>tierwelt-daten</b> wählen.</li><li>Permissions: „Contents“ auf „Read and write“ stellen.</li><li>„Generate token“ antippen, kopieren und hier einfügen.</li></ol>
 <label class="f" for="ghUser">GitHub-Benutzer</label><input id="ghUser" maxlength="39" autocomplete="off" autocapitalize="off" value="${esc(CFG.user||'BenediktCohaupt')}"><label class="f" for="ghRepo">Repository</label><input id="ghRepo" maxlength="100" autocomplete="off" autocapitalize="off" value="${esc(CFG.repo||'tierwelt-daten')}"><label class="f" for="ghTok">Zugangsschlüssel (beginnt mit github_pat_)</label><input id="ghTok" type="password" maxlength="255" autocomplete="off" placeholder="${v?'gespeichert, zum Ändern neu einfügen':'github_pat_…'}"><p class="err" id="ghE" role="alert"></p><div class="btns"><button class="ib acc" id="oVerb">Verbinden</button></div></details>${v?'<div class="btns"><button class="ib danger" id="oTrenn"><span>Halten: Trennen</span></button></div><p class="klein" style="margin-top:8px">Deine Liste bleibt auf diesem Gerät und bei GitHub erhalten.</p>':''}</div>
 <h3 class="glab">Weltkugel</h3><div class="grp"><label class="sw"><span>Scharfe Satellitenbilder<small>Lädt beim Heranzoomen Bilder der NASA nach. Aus spart mobile Daten.</small></span><input type="checkbox" id="oHd" ${OPT.hd?'checked':''}></label></div>
-<h3 class="glab">Deine Daten</h3><div class="grp"><details><summary>Datensicherung</summary><div class="btns" style="margin-top:0"><button class="ib" id="oKop">Kopieren</button><button class="ib" id="oEin">Einfügen</button></div><div id="oSi" hidden><label class="f" for="oTx">Sicherung hier einfügen</label><textarea id="oTx" rows="4" maxlength="5000000"></textarea><p class="err" id="oTe" role="alert"></p><div class="btns"><button class="ib danger" id="oUeb"><span>Halten: Übernehmen</span></button></div><p class="klein" style="margin-top:8px">Ersetzt deine jetzige Liste.</p></div></details>
+<h3 class="glab">Deine Daten</h3><div class="grp">${voll?'<p class="err" role="alert">Der Speicher dieses Browsers ist voll. Neue Haken sind auf diesem Gerät nicht dauerhaft gespeichert.</p>':''}<details><summary>Datensicherung</summary><div class="btns" style="margin-top:0"><button class="ib" id="oKop">Kopieren</button><button class="ib" id="oEin">Einfügen</button></div><div id="oSi" hidden><label class="f" for="oTx">Sicherung hier einfügen</label><textarea id="oTx" rows="4" maxlength="5000000"></textarea><p class="err" id="oTe" role="alert"></p><div class="btns"><button class="ib danger" id="oUeb"><span>Halten: Übernehmen</span></button></div><p class="klein" style="margin-top:8px">Ersetzt deine jetzige Liste.</p></div></details>
 <details><summary>Quellen und Technik</summary><p class="klein lesen"><b>Arten, Fotos, Beobachtungen:</b> iNaturalist, nur bestätigte Beobachtungen wild lebender Tiere. Die Fotografen stehen am Bild.<br><b>Steckbriefe:</b> deutsche Wikipedia (CC BY-SA 4.0), Maße und Schutzstatus aus Wikidata.<br><b>Satellitenbild:</b> NASA Blue Marble über NASA GIBS.<br><b>Länder, Meere, Naturgebiete:</b> Natural Earth.<br><b>Naturräume in Deutschland:</b> Waldökologische Naturräume 2020, © Thünen-Institut 2026, Datenlizenz Deutschland Namensnennung 2.0, vereinfacht.</p><p class="klein">Naturgebiete und Meere fragt die App über mehrere Rechtecke ab, die den Umriss annähern. Am Rand können deshalb einzelne Arten fehlen oder zu viel sein.</p><p class="klein">Version ${VERSION}</p></details></div>
 <h3 class="glab">Löschen</h3><div class="grp"><button class="ib danger" id="oLoe" style="width:100%"><span>Halten: Alle gesehenen Tiere löschen</span></button><p class="klein" style="margin:8px 0 0">Leert deine Liste${v?' auch im Abgleich':''}. Direkt danach kannst du es noch rückgängig machen.</p></div>`;
   $('#oX').onclick=()=>zurueck();$('#oHd').onchange=e=>{OPT.hd=e.target.checked?1:0;LS.set('opt',OPT);malen()};
