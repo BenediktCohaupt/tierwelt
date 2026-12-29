@@ -120,7 +120,7 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}.err{co
 .sb .bd{padding:16px var(--sr) 0 var(--sl)}.sb h2{font-size:26px;line-height:1.15;font-weight:700;hyphens:auto}.sb .sci{color:var(--acc);font-weight:600;font-style:italic;margin-top:3px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tags span{background:#ffffff12;border-radius:6px;padding:3px 9px;font-size:13px;font-weight:500}.tags .warn{background:#3a3014;color:#f2c14e}.tags .rot{background:#4a1d1f;color:#ff9c98}.tags .gut{background:#1f3d2b;color:#7ee2a6}
 .sb h3{font-size:17px;font-weight:700;margin:22px 0 6px}.sb p{margin:0 0 8px;max-width:65ch;line-height:1.55}
-.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.kv div{background:var(--s1);border-radius:var(--r2);padding:9px 12px}.kv dt{font-size:12px;color:var(--mute)}.kv dd{margin:0;font-weight:650;hyphens:auto;overflow-wrap:anywhere}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.kv div{background:var(--s1);border-radius:var(--r2);padding:9px 12px}.kv dt{font-size:12px;color:var(--mute)}.kv dd small{display:block;font-size:12.5px;font-weight:500;font-style:italic;color:var(--mute);hyphens:none}.kv dd{margin:0;font-weight:650;hyphens:auto;overflow-wrap:anywhere}
 .mon{display:flex;align-items:flex-end;gap:4px;height:84px}.mon div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:var(--mute)}.mon i{display:block;width:100%;border-radius:4px;background:var(--s3);min-height:3px}.mon .jetzt i{background:var(--acc)}.mon .jetzt{color:var(--acc);font-weight:700}
 .links{display:flex;gap:8px;margin-top:10px}.links a{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:var(--r2);background:var(--s2);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
 .klein{font-size:12.5px;color:var(--mute);line-height:1.45}
@@ -182,7 +182,7 @@ details ol{padding-left:20px;margin:4px 0;font-size:14px}details li{margin:4px 0
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
-const PFX='tierwelt',VERSION='1.0';
+const PFX='tierwelt',VERSION='1.1';
 /* ---------- Anfragen begrenzen (Rate Limiting) ----------
    Jeder externe Dienst hier UND in der CSP. iNaturalist bittet um höchstens etwa 60 Anfragen pro Minute. */
 const RL={'api.inaturalist.org':{max:12,per:12000},'de.wikipedia.org':{max:3,per:3000},'query.wikidata.org':{max:3,per:5000},'api.github.com':{max:5,per:1000}};
@@ -407,8 +407,12 @@ const INAT='https://api.inaturalist.org/v1/',FEST='quality_grade=research&captiv
 let A=ERDE,PUNKT=null; // offener Ort, eigener Standort
 const orteQ=o=>o.id==='W'?['']:o.id==='P'?[`&lat=${o.la.toFixed(2)}&lng=${o.lo.toFixed(2)}&radius=25`]:o.i?['&place_id='+o.i]:(o.q||[]).map(b=>`&swlng=${b[0]}&swlat=${b[1]}&nelng=${b[2]}&nelat=${b[3]}`);
 const genau=o=>o.id==='W'||o.id==='P'||!!o.i; // ein Aufruf reicht, Gesamtzahl bekannt
-const landParam=o=>{const l=landVon(o);return l&&l.i?'&preferred_place_id='+l.i:''};
-const url=(o,g,rest,q)=>`${INAT}observations/species_counts?${FEST}${OHNE}${g[4]?','+g[4]:''}&taxon_id=${g[2]}${landParam(o)}${q}${rest}`;
+/* Bewusst ohne preferred_place_id: sonst liefert iNaturalist die Namen in der Landessprache (Carpa statt Karpfen).
+   Bei Ländern steht „eingeschleppt“ trotzdem in der Antwort, für Gebiete und den Standort kommt die Liste des Landes dazu. */
+const FREMD={};
+function fremde(o,g,sig){const l=landVon(o);if(!l||!l.i||o.i)return Promise.resolve(null);const k=l.id+g[0];if(FREMD[k])return Promise.resolve(FREMD[k]);
+  return json(url(l,g,'&introduced=true&per_page=500','&place_id='+l.i),sig).then(d=>FREMD[k]=new Set((d.results||[]).map(x=>x.taxon&&x.taxon.id))).catch(()=>null)}
+const url=(o,g,rest,q)=>`${INAT}observations/species_counts?${FEST}${OHNE}${g[4]?','+g[4]:''}&taxon_id=${g[2]}${q}${rest}`;
 let ZAHL=LS.get('zahlen',{})||{};const FRISCH=7*864e5;
 const zahlen=o=>{const z=ZAHL[o.id];return z&&typeof z==='object'&&Date.now()-z.t<FRISCH?z:null};
 function merkZahl(o,x){ZAHL[o.id]={...(zahlen(o)||{}),t:Date.now(),...x};const k=Object.keys(ZAHL);if(k.length>120){k.sort((a,b)=>ZAHL[a].t-ZAHL[b].t).slice(0,30).forEach(i=>delete ZAHL[i])}LS.set('zahlen',ZAHL)}
@@ -449,9 +453,9 @@ function chips(erst){const z=zahlen(LI.A),n=(z&&z.n)||{},c=$('#lC');if(!c)return
 function neu(){if(LI.ab)LI.ab.abort();LI.it=new Map();LI.seite=0;LI.ende=false;LI.fehler='';LI.laedt=false;LI.ges=null;$('#lG').innerHTML='';if(lyL.scrollTop>0)lyL.scrollTop=0;nachladen()}
 async function nachladen(){const L=LI;if(!L||L.laedt||L.ende)return;L.laedt=true;L.fehler='';const ab=L.ab=new AbortController(),g=gruppen(L.A).find(x=>x[0]===L.g),qs=orteQ(L.A),pp=qs.length>1?100:60,s=L.seite+1;listenFuss();
   try{const rest=`&per_page=${pp}&page=${s}${L.mon?'&month='+monat():''}`;
-    const r=await Promise.all(qs.map((q,i)=>s>1&&L.voll&&L.voll[i]?null:json(url(L.A,g,rest,q),ab.signal)));if(LI!==L||L.ab!==ab)return;
+    const[fr,...r]=await Promise.all([fremde(L.A,g,ab.signal),...qs.map((q,i)=>s>1&&L.voll&&L.voll[i]?null:json(url(L.A,g,rest,q),ab.signal))]);if(LI!==L||L.ab!==ab)return;
     L.voll=L.voll&&s>1?L.voll:[];const neuT=new Map();r.forEach((d,i)=>{if(!d){return}L.voll[i]=s*pp>=int(d.total_results,0,1e7);for(const x of d.results||[]){const t=cleanT(x.taxon,x.count);if(!t)continue;const a=neuT.get(t.id);if(a)a.z+=t.z;else neuT.set(t.id,t)}});
-    [...neuT.values()].sort((a,b)=>b.z-a.z).forEach(t=>{if(!L.it.has(t.id))L.it.set(t.id,t)});
+    [...neuT.values()].sort((a,b)=>b.z-a.z).forEach(t=>{if(fr&&fr.has(t.id))t.e=1;const alt=S.items[t.id];if(alt&&t.n&&alt.n!==t.n){alt.n=t.n;change(t.id)}if(!L.it.has(t.id))L.it.set(t.id,t)});
     L.seite=s;L.ende=L.voll.every(Boolean)||s*pp>=10000;if(qs.length===1){L.ges=int(r[0].total_results,0,1e7);if(!L.mon&&L.A.id!=='P'){const z=zahlen(L.A)||{};if(!z.n||z.n[L.g]!==L.ges){merkZahl(L.A,{n:{...(z.n||{}),[L.g]:L.ges}});chips(true)}}}
   }catch(e){if(e.name==='AbortError'||LI!==L||L.ab!==ab)return;L.fehler=navigator.onLine?'Die Artendatenbank antwortet gerade nicht.':'Du bist offline. Die Artenlisten brauchen Internet.'}
   L.laedt=false;zeigeListe();ersatzBilder([...L.it.values()],ab.signal,t=>{const b=$(`#lG .tk[data-id="${t.id}"] .bild`);if(b)b.outerHTML=bildH(t.p)});if(!L.ende&&!L.fehler&&lyL.scrollHeight<lyL.clientHeight*1.5)nachladen()}
@@ -506,10 +510,10 @@ async function fuelle(t){if(dAb)dAb.abort();const ab=dAb=new AbortController(),s
   <button id="dGes"></button><div id="dWo"></div><div id="dX"><div class="skl"></div><div class="skl"></div><div class="skl" style="width:60%"></div></div><dl class="kv" id="dK"></dl><div id="dA"></div><div id="dM"></div><div id="dQ"></div>
   ${DL.length>1?`<div class="blt"><button class="ib" id="dV" ${i<=0?'disabled':''}>${ic('zurueck')}Vorherige</button><button class="ib" id="dN" ${i>=DL.length-1?'disabled':''}>Nächste${ic('weiter')}</button></div>`:''}</div></div>`;
   if(!t.p)$('#dB').classList.add('leer');gesehenUI();$('#dGes').onclick=()=>haken(DT);if(DL.length>1){$('#dV').onclick=()=>blaettern(-1);$('#dN').onclick=()=>blaettern(1)}
-  const ok=()=>DT===t&&!sig.aborted,kv={},zeigK=()=>{$('#dK').innerHTML=['Gewicht','Länge','Höhe','Spannweite','Höchstalter','Tragzeit','Ordnung','Familie'].filter(k=>kv[k]).map(k=>`<div><dt>${k}</dt><dd>${esc(kv[k])}</dd></div>`).join('')};
+  const ok=()=>DT===t&&!sig.aborted,kv={},zeigK=()=>{$('#dK').innerHTML=['Gewicht','Länge','Höhe','Spannweite','Höchstalter','Tragzeit','Ordnung','Familie'].filter(k=>kv[k]).map(k=>`<div><dt>${k}</dt><dd>${esc(kv[k]).replace('\n','<small>')}${kv[k].includes('\n')?'</small>':''}</dd></div>`).join('')};
   let stat='',wd={},w=null;const zeigS=s=>{if(stat||!s)return;stat=s;$('#dT').insertAdjacentHTML('beforeend',`<span class="${status(s)}">${esc(s[0].toUpperCase()+s.slice(1))}</span>`)};
   const o=LI&&!lyL.hidden?LI.A:A;
-  const pI=json(`${INAT}taxa/${+t.id}?locale=de${landParam(o)}`,sig).then(d=>{if(!ok())return;const x=(d.results||[])[0]||{};if(!t.p){const f=freiesFoto(x);if(f){[t.p,t.k]=f;const b=$('#dB');b.className='bild';b.innerHTML=`<img src="${esc(t.p.replace('/medium.','/large.'))}" alt="${esc(t.n||t.s)}"><span class="ph">${ic('pfote')}Kein Bild</span><span class="kr">Foto: ${esc(t.k)}</span>`}}for(const a of x.ancestors||[]){const n=str(a.preferred_common_name,80),s=str(a.name,80);if(a.rank==='order')kv.Ordnung=n?`${n[0].toUpperCase()+n.slice(1)} (${s})`:s;if(a.rank==='family')kv.Familie=n?`${n[0].toUpperCase()+n.slice(1)} (${s})`:s}zeigK();const cs=x.conservation_status;if(cs&&!cs.place)zeigS(STAT[String(cs.status).toUpperCase()])}).catch(()=>{});
+  const pI=json(`${INAT}taxa/${+t.id}?locale=de`,sig).then(d=>{if(!ok())return;const x=(d.results||[])[0]||{};if(!t.p){const f=freiesFoto(x);if(f){[t.p,t.k]=f;const b=$('#dB');b.className='bild';b.innerHTML=`<img src="${esc(t.p.replace('/medium.','/large.'))}" alt="${esc(t.n||t.s)}"><span class="ph">${ic('pfote')}Kein Bild</span><span class="kr">Foto: ${esc(t.k)}</span>`}}for(const a of x.ancestors||[]){const n=str(a.preferred_common_name,80),s=str(a.name,80);const w=n?n[0].toUpperCase()+n.slice(1)+'\n'+s:s;if(a.rank==='order')kv.Ordnung=s==='Artiodactyla'?'Paarhufer und Wale\n'+s:w;if(a.rank==='family')kv.Familie=w;if(a.id===152871&&!$('#dWal'))$('#dT').insertAdjacentHTML('beforeend','<span id="dWal">Wale</span>')}zeigK();const cs=x.conservation_status;if(cs&&!cs.place)zeigS(STAT[String(cs.status).toUpperCase()])}).catch(()=>{});
   const pD=wikidata(t.id,t.s,sig).then(d=>{if(!ok())return;wd=d;kv.Gewicht=spanne(d.m0,d.m1,KG);kv.Länge=spanne(d.l0,d.l1,MM);kv.Höhe=spanne(d.h0,d.h1,MM);kv.Spannweite=spanne(d.s0,d.s1,MM);if(+d.al>31e5)kv.Höchstalter=nf.format(Math.round(+d.al/31557600*10)/10)+' Jahre';if(+d.tz>0)kv.Tragzeit='rund '+Math.round(+d.tz/86400)+' Tage';zeigK();zeigS(d.st)}).catch(()=>{});
   let wf=false;const pW=wiki(t.s,sig).catch(e=>{wf=true}).then(async x=>{if(!x){await pD;if(wd.t&&ok())x=await wiki(wd.t,sig).then(y=>{wf=false;return y}).catch(()=>null)}if(!ok())return;w=x;
     if(!x){$('#dX').innerHTML=`<h3>Steckbrief</h3><p class="klein">${wf?'Wikipedia antwortet gerade nicht. Öffne den Steckbrief später noch einmal.':'Zu dieser Art gibt es in der deutschen Wikipedia noch keinen eigenen Artikel.'}</p>`;return}
