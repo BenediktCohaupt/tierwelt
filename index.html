@@ -288,14 +288,16 @@ const GEO={k:[],l:[],o:[],r:[],m:[]},ORT={},ERDE={id:'W',n:'Erde',c:[10,30]};ORT
 function dec(s,sc){const o=[];let i=0,x=0,y=0;const nx=()=>{let r=0,sh=0,b;do{b=s.charCodeAt(i++)-63;r|=(b&31)<<sh;sh+=5}while(b>=32);return r&1?~(r>>1):r>>1};
   while(i<s.length){x+=nx();y+=nx();o.push(x/sc,y/sc)}return Float32Array.from(o)}
 const RAD=Math.PI/180;
-function einlesen(liste,sc,art){return liste.map(f=>{
+/* In kleinen Häppchen, damit die App beim Start bedienbar bleibt */
+async function einlesen(liste,sc,art){const o=[];let t=performance.now();for(const f of liste){o.push(einesLesen(f,sc,art));if(performance.now()-t>8){await pause(0);t=performance.now()}}return o}
+function einesLesen(f,sc,art){
   const R=[];let x0=999,y0=999,x1=-999,y1=-999,sx=0,sy=0,sz=0,m=0;
   for(const poly of f.g)poly.forEach((s,h)=>{const ll=dec(s,sc),n=ll.length/2,v=new Float32Array(n*3);let a0=999,b0=999,a1=-999,b1=-999;
     for(let i=0;i<n;i++){const lo=ll[2*i],la=ll[2*i+1],c=Math.cos(la*RAD);v[3*i]=c*Math.cos(lo*RAD);v[3*i+1]=c*Math.sin(lo*RAD);v[3*i+2]=Math.sin(la*RAD);sx+=v[3*i];sy+=v[3*i+1];sz+=v[3*i+2];m++;
       if(lo<a0)a0=lo;if(lo>a1)a1=lo;if(la<b0)b0=la;if(la>b1)b1=la}
     R.push({ll,v,b:[a0,b0,a1,b1]});x0=Math.min(x0,a0);y0=Math.min(y0,b0);x1=Math.max(x1,a1);y1=Math.max(y1,b1)});
   const l=Math.hypot(sx,sy,sz)||1,mv=[sx/l,sy/l,sz/l];let cs=1;for(const r of R)for(let i=0;i<r.v.length;i+=3)cs=Math.min(cs,r.v[i]*mv[0]+r.v[i+1]*mv[1]+r.v[i+2]*mv[2]);
-  const c=Math.cos(f.c[1]*RAD),e={...f,g:null,R,art,mv,rad:Math.acos(Math.max(-1,cs)),b:[x0,y0,x1,y1],cv:[c*Math.cos(f.c[0]*RAD),c*Math.sin(f.c[0]*RAD),Math.sin(f.c[1]*RAD)]};ORT[e.id]=e;return e})}
+  const c=Math.cos(f.c[1]*RAD),e={...f,g:null,R,art,mv,rad:Math.acos(Math.max(-1,cs)),b:[x0,y0,x1,y1],cv:[c*Math.cos(f.c[0]*RAD),c*Math.sin(f.c[0]*RAD),Math.sin(f.c[1]*RAD)]};ORT[e.id]=e;return e}
 function drin(f,lo,la){if(lo<f.b[0]||lo>f.b[2]||la<f.b[1]||la>f.b[3])return false;let c=false;
   for(const r of f.R){if(la<r.b[1]||la>r.b[3]||lo>r.b[2])continue;const p=r.ll;for(let i=0,j=p.length-2;i<p.length;j=i,i+=2){const ya=p[i+1],yb=p[j+1];if(ya>la!==yb>la&&lo<(p[j]-p[i])*(la-ya)/(yb-ya)+p[i])c=!c}}return c}
 const finde=(l,lo,la)=>{let b=null;for(const f of l)if((!b||f.a<b.a)&&drin(f,lo,la))b=f;return b};
@@ -306,8 +308,8 @@ function wasIst(lo,la,st){
   return(st===1&&finde(GEO.k,lo,la))||finde(GEO.o,lo,la)||finde(GEO.m,lo,la)||finde(GEO.l,lo,la)}
 const landVon=A=>!A?null:A.id[0]==='L'?A:A.l?ORT[A.l]:null;
 let gebieteDa;
-const geoDa=_fetch('geo.json').then(r=>r.json()).then(d=>{GEO.k=einlesen(d.k,d.s,'k');GEO.l=einlesen(d.l,d.s,'l');GEO.o=einlesen(d.o,d.s,'o');
-  gebieteDa=_fetch('gebiete.json').then(r=>r.json()).then(g=>{GEO.r=einlesen(g.r,g.s,'r');GEO.m=einlesen(g.m,g.s,'m');malen()});return gebieteDa.catch(()=>{})});
+const geoDa=_fetch('geo.json').then(r=>r.json()).then(async d=>{GEO.k=await einlesen(d.k,d.s,'k');GEO.o=await einlesen(d.o,d.s,'o');malen();GEO.l=await einlesen(d.l,d.s,'l');
+  gebieteDa=_fetch('gebiete.json').then(r=>r.json()).then(async g=>{GEO.r=await einlesen(g.r,g.s,'r');GEO.m=await einlesen(g.m,g.s,'m');malen()});return gebieteDa.catch(()=>{})});
 
 /* ==================== Weltkugel ==================== */
 const V={lon:10,lat:32,R:170,w:390,h:600,dpr:1,st:1,zu:140};let auswahl=null,bereit=false;
@@ -344,8 +346,10 @@ function glStart(){
   gl.uniform1i(U.basis,0);gl.uniform1i(U.ta,1);gl.uniform1i(U.tb,2);
   texBasis=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texBasis);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([8,18,48,255]));
   DET.forEach((d,i)=>{d.tex=gl.createTexture();d.g=null;leer(d,1,1)});
-  const im=new Image();im.onload=()=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texBasis);const max=gl.getParameter(gl.MAX_TEXTURE_SIZE);let q=im;if(im.width>max){q=document.createElement('canvas');q.width=max;q.height=max/2;q.getContext('2d').drawImage(im,0,0,max,max/2)}
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,q);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);bereit=true;malen()};im.src='erde.jpg';
+  const zeigen=im=>{gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,texBasis);const max=gl.getParameter(gl.MAX_TEXTURE_SIZE);let q=im;if(im.width>max){q=document.createElement('canvas');q.width=max;q.height=max/2;q.getContext('2d').drawImage(im,0,0,max,max/2)}
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,q);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);bereit=true;malen()},alt=()=>{const im=new Image();im.onload=()=>zeigen(im);im.src='erde.jpg'};
+  // createImageBitmap entpackt das große Bild neben der laufenden App
+  if(window.createImageBitmap)_fetch('erde.jpg').then(r=>r.blob()).then(b=>createImageBitmap(b)).then(b=>{zeigen(b);b.close()}).catch(alt);else alt();
   return true}
 glc.addEventListener('webglcontextlost',e=>e.preventDefault());glc.addEventListener('webglcontextrestored',()=>{glStart();malen()});
 
