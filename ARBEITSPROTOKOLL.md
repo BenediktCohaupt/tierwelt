@@ -23,7 +23,7 @@ Von Claude aus dem Auftrag abgeleitet (Annahme):
 - Der Steckbrief ist eine scrollbare Seite statt einer Karte zum Umdrehen, weil die Texte zu lang sind.
 
 ## Rechts-Check (technisch, keine Rechtsberatung)
-- Stufe A (privat) angenommen, noch zu bestätigen. Wird die App mit anderen geteilt, fehlen Anbieterangaben und Datenschutzerklärung.
+- Stufe A (privat), von Benedikt am 29.12.2026 bestätigt. Wird die App mit anderen geteilt, fehlen Anbieterangaben und Datenschutzerklärung.
 - Keine Cookies, keine Statistik, keine fremden Schriften oder Skripte.
 - Beim Öffnen geht ohne Antippen eine Anfrage an iNaturalist (Artenzahl). NASA-Bilder, Wikipedia und Wikidata folgen erst bei Nutzung.
 - Viele Fotos sind nur für nicht kommerzielle Nutzung frei (CC BY-NC). Bei Werbung oder Verkauf müssten sie raus.
