@@ -1,5 +1,5 @@
 {
-const PFX='tierwelt',VERSION='1.4';
+const PFX='tierwelt',VERSION='1.5';
 /* ---------- Anfragen begrenzen (Rate Limiting) ----------
    Jeder externe Dienst hier UND in der CSP. iNaturalist bittet um höchstens etwa 60 Anfragen pro Minute. */
 const RL={'api.inaturalist.org':{max:12,per:12000},'de.wikipedia.org':{max:3,per:3000},'query.wikidata.org':{max:3,per:5000},'api.github.com':{max:5,per:1000}};
@@ -285,7 +285,7 @@ function kopf(){const O=kopfOrt(),n=gesehenIn(O).length,z=zahlen(O),g=z&&z.ges;$
   const w=g?Math.min(100,n/g*100):0;$('#hBar i').style.width=(n&&g?Math.max(1.5,w):0)+'%';$('#hBar').setAttribute('aria-valuenow',Math.round(w));
   $('#kArt b').textContent=g?zahl(g):'Liste';$('#kGes b').textContent=zahl(Object.keys(S.items).length);const l=new Set(Object.values(S.items).map(x=>x.c).filter(Boolean));$('#kLand b').textContent=zahl(l.size);
   const t=oben();$('#kArt').classList.toggle('on',t==='liste');$('#kGes').classList.toggle('on',t==='gesehen'&&gesAnsicht==='tiere');$('#kLand').classList.toggle('on',t==='gesehen'&&gesAnsicht==='laender')}
-function setzeOrt(o){A=o;auswahl=o.R?o:null;LS.set('ort',o.id==='P'?'W':o.id);kopf();ladeZahlen(o).then(()=>{if(A===o){kopf();if(LI&&LI.A===o)chips()}}).catch(()=>{});malen()}
+function setzeOrt(o){A=o;auswahl=o.R?o:null;kopf();ladeZahlen(o).then(()=>{if(A===o){kopf();if(LI&&LI.A===o)chips()}}).catch(()=>{});malen()}
 
 /* ---------- Liste ---------- */
 let LI=null;const lyL=$('#lyList');
@@ -526,7 +526,8 @@ function fixH(){document.documentElement.style.setProperty('--app-h',(document.d
 let glDa=false;try{glDa=glStart()}catch(e){gl=null}
 kopf();fixH();addEventListener('resize',fixH);addEventListener('orientationchange',()=>setTimeout(fixH,300));setTimeout(fixH,400);
 addEventListener('online',()=>{malen();detailsBald();if(verbunden())pullState()});
-geoDa.then(()=>{malen();const o=ORT[LS.get('ort','W')];if(o&&o!==ERDE&&A===ERDE&&!oben()){setzeOrt(o);fliegeZu(o)}else ladeZahlen(A).then(kopf).catch(()=>{});kopf()}).catch(()=>toast('Die Kartendaten konnten nicht geladen werden. Prüfe deine Verbindung und öffne die App neu.',7000));
+LS.del('ort'); // Start ist immer die ganze Erde; bis 1.4 wurde hier der letzte Ort gemerkt
+geoDa.then(()=>{malen();ladeZahlen(A).then(kopf).catch(()=>{});kopf()}).catch(()=>toast('Die Kartendaten konnten nicht geladen werden. Prüfe deine Verbindung und öffne die App neu.',7000));
 if(verbunden()){syncUI('busy','Wird geladen …');pullState()}
-if('serviceWorker' in navigator)addEventListener('load',()=>{const war=!!navigator.serviceWorker.controller;let neuG=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(war&&!neuG&&!oben()){neuG=true;location.reload()}});navigator.serviceWorker.register('sw.js').catch(()=>{})});
+if('serviceWorker' in navigator)addEventListener('load',()=>{const war=!!navigator.serviceWorker.controller;let neuG=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(war&&!neuG&&!oben()&&A===ERDE){neuG=true;location.reload()}});navigator.serviceWorker.register('sw.js').catch(()=>{})});
 }
