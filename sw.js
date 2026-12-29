@@ -1,6 +1,6 @@
 // Offline-Start: App-Dateien zuerst aus dem Netz, ohne Verbindung aus dem Cache.
 // Bei JEDER Änderung die Version hochzählen, sonst sehen Geräte die alte App.
-const APP = 'tierwelt-app-v3';
+const APP = 'tierwelt-app-v4';
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(APP).then(c => c.addAll(['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'erde.jpg', 'geo.json', 'gebiete.json'])).catch(() => {}));

@@ -5,6 +5,7 @@
 <!-- CSP: nur tatsächlich genutzte Dienste eintragen (auch in RL unten!) -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'none'; img-src 'self' data: blob: https://inaturalist-open-data.s3.amazonaws.com https://gibs.earthdata.nasa.gov; connect-src 'self' https://api.inaturalist.org https://de.wikipedia.org https://query.wikidata.org https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Tierwelt</title>
 <meta name="description" content="Weltkugel mit den Tieren aller Kontinente, Länder, Naturgebiete und Meere">
@@ -77,7 +78,7 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}.err{co
 .tipp{bottom:calc(var(--tbh) + 52px);padding:6px 12px;border-radius:var(--r1);color:var(--ink);font-size:13px;font-weight:500}
 .kredit{bottom:calc(var(--tbh) + 24px);padding:2px 8px;border-radius:7px;font-size:11px;color:#c9c9d1}
 /* ---- Ebenen unter dem Kopf ---- */
-.ly{position:absolute;top:var(--hdr);left:0;right:0;bottom:0;z-index:10;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 var(--sr) calc(var(--tbh) + 24px) var(--sl)}
+.ly{touch-action:pan-y;position:absolute;top:var(--hdr);left:0;right:0;bottom:0;z-index:10;background:var(--bg);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 var(--sr) calc(var(--tbh) + 24px) var(--sl)}
 .ly.voll{top:0;z-index:25;padding-top:calc(8px + env(safe-area-inset-top))}
 #lyList{z-index:12}.ly.auf{animation:auf .42s var(--ease)}@keyframes auf{from{clip-path:circle(0 at var(--ox,50%) var(--oy,50%))}to{clip-path:circle(150% at var(--ox,50%) var(--oy,50%))}}
 .lh{display:flex;align-items:center;min-height:44px;gap:8px;margin-bottom:16px}.lh h2{flex:1;font-size:26px;font-weight:700}
@@ -117,11 +118,11 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}.err{co
 .tb.kugel .sc{width:54px;height:54px;border-radius:50%;background:var(--acc);color:var(--onacc);display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px #5ecf8a40}.tb.kugel .ic{width:28px;height:28px}
 .tbi{position:absolute;top:6px;height:52px;left:var(--l,0);right:var(--r,0);border-radius:26px;background:#ffffff14;opacity:0;transition:left .3s var(--ease),right .3s var(--ease),opacity .2s}
 /* ---- Steckbrief ---- */
-.ov{position:absolute;inset:0;z-index:40;background:#08080bf6;opacity:0;transition:opacity .25s}.ov.on{opacity:1}
-.sb{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;transform-origin:0 0}
-.sb .in{max-width:640px;margin:0 auto;min-height:100%;background:var(--bg);padding-bottom:calc(28px + env(safe-area-inset-bottom))}
-.sb .bild{aspect-ratio:1/1;max-height:58vh}.sb .kr{position:absolute;left:0;right:0;bottom:0;padding:24px 14px 8px;font-size:11px;color:#ffffffc9;background:linear-gradient(transparent,#000a)}
-.sb .bd{padding:16px var(--sr) 0 var(--sl)}.sb h2{font-size:26px;line-height:1.15;font-weight:700;hyphens:auto}.sb .sci{color:var(--acc);font-weight:600;font-style:italic;margin-top:3px}
+.ov{touch-action:pan-y;position:absolute;inset:0;z-index:40;background:#08080bf6;opacity:0;transition:opacity .25s}.ov.on{opacity:1}
+.sb,.nb{position:absolute;inset:0;touch-action:pan-y}.nb{overflow:hidden;pointer-events:none}.sb{overflow-y:auto;overscroll-behavior:contain;transform-origin:0 0}
+.sb .in,.nb .in{max-width:640px;margin:0 auto;min-height:100%;background:var(--bg);padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+.sb .bild,.nb .bild{aspect-ratio:1/1;max-height:58vh}.sb .kr{position:absolute;left:0;right:0;bottom:0;padding:24px 14px 8px;font-size:11px;color:#ffffffc9;background:linear-gradient(transparent,#000a)}
+.sb .bd,.nb .bd{padding:16px var(--sr) 0 var(--sl)}.sb h2,.nb h2{font-size:26px;line-height:1.15;font-weight:700;hyphens:auto}.sb .sci,.nb .sci{color:var(--acc);font-weight:600;font-style:italic;margin-top:3px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.tags span{background:#ffffff12;border-radius:6px;padding:3px 9px;font-size:13px;font-weight:500}.tags .warn{background:#3a3014;color:#f2c14e}.tags .rot{background:#4a1d1f;color:#ff9c98}.tags .gut{background:#1f3d2b;color:#7ee2a6}
 .sb h3{font-size:17px;font-weight:700;margin:22px 0 6px}.sb p{margin:0 0 8px;max-width:65ch;line-height:1.55}
 .kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}.kv div{background:var(--s1);border-radius:var(--r2);padding:9px 12px}.kv dt{font-size:12px;color:var(--mute)}.kv dd small{display:block;font-size:12.5px;font-weight:500;font-style:italic;color:var(--mute);hyphens:none}.kv dd{margin:0;font-weight:650;hyphens:auto;overflow-wrap:anywhere}
@@ -133,7 +134,7 @@ label.f{display:block;font-size:13px;color:var(--mute);margin:12px 0 4px}.err{co
 .blt{display:flex;justify-content:space-between;gap:8px;margin-top:22px}.blt .ib{flex:1}.blt .ic{width:18px;height:18px}
 .skl{height:14px;border-radius:7px;margin:10px 0;background:linear-gradient(100deg,var(--s1) 30%,var(--s3) 50%,var(--s1) 70%) 0 0/220% 100%;animation:sk 1.4s linear infinite}
 /* ---- Dialog als schwebendes Blatt ---- */
-.dlg{position:absolute;inset:0;z-index:50;background:#0008;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:center}
+.dlg{touch-action:pan-y;position:absolute;inset:0;z-index:50;background:#0008;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:12px;padding-bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:flex-end;justify-content:center}
 .dlg .bx{width:100%;max-width:520px;height:88%;display:flex;flex-direction:column;background:#1b1b21;border-radius:var(--r4);padding:20px;box-shadow:inset 0 0 0 1px #ffffff12,0 20px 60px #000a;animation:up .34s var(--ease)}@keyframes up{from{transform:translateY(60%);opacity:0}}
 .dlg .hd{display:flex;align-items:center;margin:-8px -8px 8px 0}.dlg h3{flex:1;font-size:21px}.dlg input{background-color:var(--s2)}.dlg .erg{overflow-y:auto;margin-top:10px;flex:1;min-height:180px}
 /* ---- Optionen ---- */
@@ -149,9 +150,10 @@ details+details{border-top:1px solid var(--line)}details ol{padding-left:20px;ma
 .ttl:active,.links a:active,.chips button:active,.seg button:active,.tk:has(>button:first-child:active){transform:scale(.97)}.xb:active,.ovx:active,.zoom button:active,.totop:active,.chk:active,.tb:active .ic,.tb:active .sc{transform:scale(.9)}.li:active{opacity:.6}
 @media (hover:hover) and (pointer:fine){.ib:not(.acc,.danger):hover,.chips button:not(.on):hover,.links a:hover{background:var(--s3)}.money button:not(.on):hover{background:var(--s2)}.li:hover .pf,.seg button:not(.on):hover,.tb:not(.on):hover{color:var(--ink)}}
 /* ---- PC ---- */
-@media (min-width:900px){.top{display:grid;grid-template-columns:1fr 420px;column-gap:28px;align-items:center;padding-left:24px;padding-right:24px}.top .money{grid-column:2;grid-row:1/3;margin:0}.ly{--sl:24px;--sr:24px}.ly>*:not(.stk){max-width:1240px;margin-left:auto;margin-right:auto}.stk>*{max-width:1240px;margin-left:auto;margin-right:auto}.fade{display:none}.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}.dlg{align-items:center}.sb .bild{aspect-ratio:4/3}.zeile select{flex:0 0 240px}.stk>.chips{padding:0;margin-top:8px;flex-wrap:wrap}#aO{flex-basis:240px}
+@media (min-width:900px){.top{display:grid;grid-template-columns:1fr 420px;column-gap:28px;align-items:center;padding-left:24px;padding-right:24px}.top .money{grid-column:2;grid-row:1/3;margin:0}.ly{--sl:24px;--sr:24px}.ly>*:not(.stk){max-width:1240px;margin-left:auto;margin-right:auto}.stk>*{max-width:1240px;margin-left:auto;margin-right:auto}.fade{display:none}.grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:16px}.dlg{align-items:center}.sb .bild,.nb .bild{aspect-ratio:4/3}.zeile select{flex:0 0 240px}.stk>.chips{padding:0;margin-top:8px;flex-wrap:wrap}#aO{flex-basis:240px}
   .stk>.seg{max-width:420px;margin-left:max(0px,calc((100% - 1240px)/2))}.ly>.empty{max-width:46ch}.dlg .bx{height:min(88%,640px)}
   .spalten{display:grid;grid-template-columns:1fr 1fr;column-gap:36px;align-items:start}.spalten>:not(.li){grid-column:1/-1}.spalten>.li::before{content:"";position:absolute;top:0;left:60px;right:0;height:1px;background:var(--line)}}
+@media (prefers-reduced-transparency:reduce){:root{--glass:#1d1d23}.stufe.seg,.zoom,.totop,.tabbar,.ovx,.dlg{backdrop-filter:none;-webkit-backdrop-filter:none}.ovx{background:#1d1d23}.dlg{background:#000c}.ov{background:var(--bg)}.chk{background:#0b0b0e}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* ---------- Verschachtelte Ecken: innen = außen − Rahmen − Abstand, nie unter außen/2 ----------
    .seg 14, Abstand 3 → Knöpfe 11 · .tabbar 32, Abstand 6 → Kapsel 26 · .grp 20, Abstand 14 → Felder 10 (Minimum) · .dlg .bx 28, Abstand 20 → 14 */
@@ -193,7 +195,7 @@ details+details{border-top:1px solid var(--line)}details ol{padding-left:20px;ma
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 {
-const PFX='tierwelt',VERSION='1.2';
+const PFX='tierwelt',VERSION='1.3';
 /* ---------- Anfragen begrenzen (Rate Limiting) ----------
    Jeder externe Dienst hier UND in der CSP. iNaturalist bittet um höchstens etwa 60 Anfragen pro Minute. */
 const RL={'api.inaturalist.org':{max:12,per:12000},'de.wikipedia.org':{max:3,per:3000},'query.wikidata.org':{max:3,per:5000},'api.github.com':{max:5,per:1000}};
@@ -234,6 +236,21 @@ function holdBtn(el,label,action){let t=null;const cancel=()=>{clearTimeout(t);t
   el.addEventListener('contextmenu',e=>e.preventDefault())}
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG'&&e.target.parentNode.classList.contains('bild'))e.target.parentNode.classList.add('leer')},true);
 document.addEventListener('load',e=>{if(e.target.tagName==='IMG'&&e.target.parentNode.classList.contains('bild'))e.target.parentNode.classList.add('ok')},true);
+
+/* ---------- Bewegung wie auf dem iPhone: Feder, die Schwung mitnimmt und sich jederzeit anhalten lässt ---------- */
+function feder(x,v,ziel,setz,fertig,hart=260){let id=0,t0=performance.now();if(ruhig.matches){setz(ziel);fertig&&fertig();return{halt:()=>ziel}}
+  const d=2*Math.sqrt(hart)*(Math.abs(v)>400?.88:1),f=t=>{let dt=Math.min(.05,Math.max(0,(t-t0)/1000));t0=t;for(;dt>0;dt-=.004){const h=Math.min(.004,dt);v+=(-hart*(x-ziel)-d*v)*h;x+=v*h}
+    if(Math.abs(x-ziel)<.5&&Math.abs(v)<20){id=0;setz(ziel);fertig&&fertig();return}setz(x);id=requestAnimationFrame(f)};id=requestAnimationFrame(f);return{halt(){cancelAnimationFrame(id);return x}}}
+const auslauf=v=>v/1000*.998/.002; // Weg, den der Schwung noch trägt (v in Punkten pro Sekunde)
+const zaeh=(x,w)=>Math.sign(x)*w*.55*(1-1/(Math.abs(x)/w+1)); // Widerstand am Rand
+/* Waagerecht ziehen: start(e) liefert {x0,setz,los} oder nichts. Senkrechtes Scrollen bleibt beim Browser (touch-action:pan-y). */
+function ziehen(el,start){let g=null;
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||!e.isPrimary||e.target.closest('select,input,textarea,.chips'))return;const s=start(e);if(s)g={...s,id:e.pointerId,sx:e.clientX,sy:e.clientY,an:false,sp:[]}});
+  el.addEventListener('pointermove',e=>{if(!g||e.pointerId!==g.id)return;const dx=e.clientX-g.sx,dy=e.clientY-g.sy;
+    if(!g.an){if(Math.hypot(dx,dy)<10)return;if(Math.abs(dx)<=Math.abs(dy)){const l=g;g=null;return l.los(l.x0,0,false)}g.an=true;g.sx=e.clientX;try{el.setPointerCapture(e.pointerId)}catch(_){}}
+    g.x=g.x0+e.clientX-g.sx;g.setz(g.x);g.sp.push([e.timeStamp,e.clientX]);while(g.sp.length>2&&e.timeStamp-g.sp[0][0]>90)g.sp.shift()});
+  const ende=e=>{if(!g||e.pointerId!==g.id)return;const l=g;g=null;if(!l.an)return l.los(l.x0,0,false);const a=l.sp[0],b=l.sp[l.sp.length-1],v=e.type==='pointerup'&&e.timeStamp-b[0]<80&&b[0]>a[0]?(b[1]-a[1])/(b[0]-a[0])*1000:0;l.los(l.x,v,e.type==='pointerup')};
+  el.addEventListener('pointerup',ende);el.addEventListener('pointercancel',ende)}
 
 /* ---------- Tiergruppen (Nummern = Gruppen bei iNaturalist) ---------- */
 const OHNE='43584,47144,118552,74113'; // Mensch, Hund, Katze, Rind
@@ -391,7 +408,7 @@ function groesse(){const r=welt.getBoundingClientRect();if(!r.width)return;const
 function lonlat(x,y){const px=(x-MX)/V.R,py=(MY-y)/V.R,r=px*px+py*py;if(r>1)return null;const z=Math.sqrt(1-r),p=V.lat*RAD,sy=py*Math.cos(p)+z*Math.sin(p),zc=z*Math.cos(p)-py*Math.sin(p);let lo=V.lon+Math.atan2(px,zc)/RAD;lo=((lo+180)%360+360)%360-180;return[lo,Math.asin(Math.max(-1,Math.min(1,sy)))/RAD]}
 const norm=()=>{V.lat=Math.max(-88,Math.min(88,V.lat));V.lon=((V.lon+180)%360+360)%360-180};
 function drehen(dx,dy){V.lon-=dx/(V.R*Math.max(.2,Math.cos(V.lat*RAD)))/RAD;V.lat+=dy/V.R/RAD;norm();malen()}
-function zoomAuf(R,x=V.w/2,y=mitteY()){basisvektoren();const a=lonlat(x,y);V.R=Math.max(RMIN,Math.min(RMAX,R));if(a){const b=lonlat(x,y);if(b){let d=a[0]-b[0];if(d>180)d-=360;if(d<-180)d+=360;V.lon+=d;V.lat+=a[1]-b[1];norm()}}malen();detailsBald()}
+function zoomAuf(R,x=V.w/2,y=mitteY(),weich){basisvektoren();const a=lonlat(x,y),g=Math.max(RMIN,Math.min(RMAX,R));V.R=weich?g*Math.pow(R/g,.3):g;if(a){const b=lonlat(x,y);if(b){let d=a[0]-b[0];if(d>180)d-=360;if(d<-180)d+=360;V.lon+=d;V.lat+=a[1]-b[1];norm()}}malen();detailsBald()}
 let flug=0;
 function fliege(lon,lat,R,ms=900){const id=++flug,s={...V},t0=performance.now();let dl=lon-s.lon;if(dl>180)dl-=360;if(dl<-180)dl+=360;R=Math.max(RMIN,Math.min(RMAX,R));if(ruhig.matches)ms=1;
   const weit=Math.hypot(dl*Math.cos(lat*RAD),lat-s.lat)*RAD,rm=Math.min(s.R,R,V.h*.6/Math.max(.05,weit)),bogen=rm<Math.min(s.R,R)*.8;
@@ -402,11 +419,12 @@ function fliegeZu(f){if(!f.R)return fliege(10,30,fitR());const g=Math.min(1.2,Ma
 {const P=new Map();let bew=0,t0=0,vx=0,vy=0,lt=0,d0=0,R0=0,mx=0,my=0,multi=false;const pos=e=>{const r=welt.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
  welt.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;flug++;try{welt.setPointerCapture(e.pointerId)}catch(_){}P.set(e.pointerId,pos(e));if(P.size===1){bew=0;t0=e.timeStamp;vx=vy=0;multi=false}else{multi=true;const[a,b]=[...P.values()];d0=Math.hypot(a[0]-b[0],a[1]-b[1]);R0=V.R;mx=(a[0]+b[0])/2;my=(a[1]+b[1])/2}});
  welt.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const n=pos(e),dx=n[0]-o[0],dy=n[1]-o[1];P.set(e.pointerId,n);
-   if(P.size===1){bew+=Math.hypot(dx,dy);if(bew>6||multi){drehen(dx,dy);const dt=Math.max(1,e.timeStamp-lt);vx=.7*vx+.3*dx/dt*16;vy=.7*vy+.3*dy/dt*16;detailsBald()}lt=e.timeStamp}
-   else if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;drehen(x-mx,y-my);mx=x;my=y;if(d0>10)zoomAuf(R0*d/d0,x,y)}});
- const ende=e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId);P.delete(e.pointerId);if(P.size)return;
+   if(P.size===1){bew+=Math.hypot(dx,dy);if(bew>6||multi){drehen(dx,dy);const dt=Math.max(1,e.timeStamp-lt);vx=.7*vx+.3*dx/dt;vy=.7*vy+.3*dy/dt;detailsBald()}lt=e.timeStamp}
+   else if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),x=(a[0]+b[0])/2,y=(a[1]+b[1])/2;drehen(x-mx,y-my);mx=x;my=y;if(d0>10)zoomAuf(R0*d/d0,x,y,true)}});
+ const einrasten=()=>{const z=Math.max(RMIN,Math.min(RMAX,V.R));if(z===V.R)return;const id=++flug;let h;h=feder(Math.log(V.R/z)*1000,0,0,k=>{if(id!==flug){h&&h.halt();return}V.R=z*Math.exp(k/1000);malen()},detailsBald)};
+ const ende=e=>{if(!P.has(e.pointerId))return;const p=P.get(e.pointerId);P.delete(e.pointerId);if(P.size===1)einrasten();if(P.size)return;
    if(e.type==='pointerup'&&!multi&&bew<=6&&e.timeStamp-t0<600)return tippen(p[0],p[1]);
-   if(!multi&&e.timeStamp-lt<60&&Math.hypot(vx,vy)>1.5&&!ruhig.matches){const id=++flug,f=()=>{if(id!==flug)return;vx*=.94;vy*=.94;drehen(vx,vy);if(Math.hypot(vx,vy)>.2)requestAnimationFrame(f);else detailsBald()};f()}detailsBald()};
+   if(!multi&&e.timeStamp-lt<60&&Math.hypot(vx,vy)>.09&&!ruhig.matches){const id=++flug;let t1=performance.now();const f=t=>{if(id!==flug)return;const dt=Math.min(50,Math.max(0,t-t1));t1=t;const k=.9962**dt;vx*=k;vy*=k;drehen(vx*dt,vy*dt);if(Math.hypot(vx,vy)>.012)requestAnimationFrame(f);else detailsBald()};requestAnimationFrame(f)}detailsBald()};
  welt.addEventListener('pointerup',ende);welt.addEventListener('pointercancel',ende);
  welt.addEventListener('wheel',e=>{e.preventDefault();flug++;const p=pos(e);zoomAuf(V.R*Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)),p[0],p[1])},{passive:false});
  welt.addEventListener('keydown',e=>{if(e.target!==welt)return;const s=46,k={ArrowLeft:[s,0],ArrowRight:[-s,0],ArrowUp:[0,s],ArrowDown:[0,-s]}[e.key];if(k){e.preventDefault();drehen(...k);detailsBald()}else if(e.key==='+'||e.key==='=')zoomAuf(V.R*1.4);else if(e.key==='-')zoomAuf(V.R/1.4);else if(e.key==='Enter')tippen(V.w/2,mitteY())})}
@@ -502,8 +520,8 @@ let DT=null,DL=[],dAb=null;const ov=$('#ov'),sb=$('#sb');
 function steckbrief(t,el,liste){DL=liste&&liste.length?liste:[t];const neuAuf=ov.hidden;ov._von=el&&el.isConnected?el:null;ov.hidden=false;fuelle(t);
   if(neuAuf){requestAnimationFrame(()=>ov.classList.add('on'));$('#ovx').focus({preventScroll:true});if(ov._von&&!ruhig.matches){const r=ov._von.getBoundingClientRect(),b=ov.getBoundingClientRect(),w=Math.min(640,b.width),x0=(b.width-w)/2,k=r.width/w;sb.animate([{transform:`translate(${r.left-b.left-x0*k}px,${r.top-b.top}px) scale(${k})`,clipPath:`inset(0 0 ${Math.max(0,b.height-r.height/k)}px 0 round 40px)`},{transform:'none',clipPath:'inset(0 0 0 0 round 0)'}],{duration:450,easing:'cubic-bezier(.2,.8,.2,1)'})}}
   unten()}
-function zuSteckbrief(){if(ov.hidden)return;if(dAb)dAb.abort();ov.classList.remove('on');$('#ovT').classList.remove('on');const el=ov._von;const fertig=()=>{ov.hidden=true;sb.innerHTML='';DT=null;unten()};
-  if(el&&el.isConnected&&!ruhig.matches){const r=el.getBoundingClientRect(),b=ov.getBoundingClientRect(),w=Math.min(640,b.width),x0=(b.width-w)/2,k=r.width/w;sb.animate([{transform:'none',clipPath:'inset(0 0 0 0 round 0)'},{transform:`translate(${r.left-b.left-x0*k}px,${r.top-b.top}px) scale(${k})`,clipPath:`inset(0 0 ${Math.max(0,b.height-r.height/k)}px 0 round 40px)`}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=fertig}else setTimeout(fertig,ruhig.matches?0:200)}
+function zuSteckbrief(){if(ov.hidden)return;if(dAb)dAb.abort();const von=zug&&zug.rand&&zug.x?`translateX(${zug.x}px)`:'none';zugWeg();ov.classList.remove('on');$('#ovT').classList.remove('on');const el=ov._von;const fertig=()=>{ov.hidden=true;sb.innerHTML='';DT=null;unten()};
+  if(el&&el.isConnected&&!ruhig.matches){const r=el.getBoundingClientRect(),b=ov.getBoundingClientRect(),w=Math.min(640,b.width),x0=(b.width-w)/2,k=r.width/w;sb.animate([{transform:von,clipPath:'inset(0 0 0 0 round 0)'},{transform:`translate(${r.left-b.left-x0*k}px,${r.top-b.top}px) scale(${k})`,clipPath:`inset(0 0 ${Math.max(0,b.height-r.height/k)}px 0 round 40px)`}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'}).onfinish=fertig}else{if(von!=='none'&&!ruhig.matches)sb.animate([{transform:von},{transform:'translateX(100%)'}],{duration:220,easing:'ease-out'});setTimeout(fertig,ruhig.matches?0:200)}}
 /* „(c) Name, some rights reserved (CC BY-NC), uploaded by Name“ → „© Name, CC BY-NC“ */
 const fotoK=k=>{const m=k.match(/^(\(c\)\s*)?(.+?),\s*(?:some|no) rights reserved\s*\((CC[^)]*)\)/i);return m?(m[1]?'© ':'')+m[2]+', '+m[3]:k.replace(/^\(c\)\s*/i,'© ')};
 const ABSCHNITT=[['Aussehen',/merkmal|beschreibung|aussehen|körperbau|kennzeichen|morphologie/i],['Verbreitung und Lebensraum',/verbreitung|vorkommen|lebensraum|habitat/i],['Lebensweise',/lebensweise|verhalten|ökologie|biologie/i],['Ernährung',/nahrung|ernährung/i],['Fortpflanzung',/fortpflanzung|vermehrung|brut|entwicklung|lebenszyklus|balz/i],['Gefährdung und Schutz',/gefährdung|bestand|schutz|bedrohung/i]];
@@ -522,7 +540,7 @@ function gesehenUI(){const b=$('#dGes');if(!b||!DT)return;const x=S.items[DT.id]
 const status=s=>{const l=normS(s);return/nicht gefahrdet|least|lc/.test(l)?'gut':/ausgestorben|stark|vom aussterben|gefahrdet/.test(l)&&!/potenziell|potentiell/.test(l)?'rot':'warn'};
 const STAT={LC:'nicht gefährdet',NT:'potenziell gefährdet',VU:'gefährdet',EN:'stark gefährdet',CR:'vom Aussterben bedroht',EW:'in der Natur ausgestorben',EX:'ausgestorben'};
 async function fuelle(t){if(dAb)dAb.abort();const ab=dAb=new AbortController(),sig=ab.signal,i=DL.findIndex(x=>x.id===t.id);DT=t;sb.scrollTop=0;$('#ovT').textContent=t.n||t.s;$('#ovT').classList.remove('on');const gross=t.p.replace(/\/medium\./,'/large.');
-  sb.innerHTML=`<div class="in"><div class="bild" id="dB">${t.p?`<img src="${esc(gross)}" alt="${esc(t.n||t.s)}">`:''}<span class="ph">${ic('pfote')}Kein freies Bild vorhanden</span>${t.p&&t.k?`<span class="kr">Foto: ${esc(fotoK(t.k))}</span>`:''}</div>
+  sb.innerHTML=`<div class="in"><div class="bild" id="dB"${t.p?` style="animation:none;background:center/cover url('${esc(t.p)}')"`:''}>${t.p?`<img src="${esc(gross)}" alt="${esc(t.n||t.s)}">`:''}<span class="ph">${ic('pfote')}Kein freies Bild vorhanden</span>${t.p&&t.k?`<span class="kr">Foto: ${esc(fotoK(t.k))}</span>`:''}</div>
   <div class="bd lesen"><h2>${esc(t.n||t.s)}</h2><div class="sci">${t.n?esc(t.s):'Kein deutscher Name bekannt'}</div><div class="tags" id="dT"><span>${esc(GN[t.g]||'Tier')}</span>${t.e?`<span class="warn">Eingeschleppt</span>`:''}</div>
   <button id="dGes"></button><div id="dWo"></div><div id="dX"><div class="skl"></div><div class="skl"></div><div class="skl" style="width:60%"></div></div><dl class="kv" id="dK"></dl><div id="dA"></div><div id="dM"></div><div id="dQ"></div>
   ${DL.length>1?`<div class="blt"><button class="ib" id="dV" ${i<=0?'disabled':''}>${ic('zurueck')}Vorherige</button><button class="ib" id="dN" ${i>=DL.length-1?'disabled':''}>Nächste${ic('weiter')}</button></div>`:''}</div></div>`;
@@ -530,7 +548,7 @@ async function fuelle(t){if(dAb)dAb.abort();const ab=dAb=new AbortController(),s
   const ok=()=>DT===t&&!sig.aborted,kv={},zeigK=()=>{$('#dK').innerHTML=['Gewicht','Länge','Höhe','Spannweite','Höchstalter','Tragzeit','Ordnung','Familie'].filter(k=>kv[k]).map(k=>`<div><dt>${k}</dt><dd>${esc(kv[k]).replace('\n','<small>')}${kv[k].includes('\n')?'</small>':''}</dd></div>`).join('')};
   let stat='',wd={},w=null;const zeigS=s=>{if(stat||!s)return;stat=s;$('#dT').insertAdjacentHTML('beforeend',`<span class="${status(s)}">${esc(s[0].toUpperCase()+s.slice(1))}</span>`)};
   const o=LI&&!lyL.hidden?LI.A:A;
-  const pI=json(`${INAT}taxa/${+t.id}?locale=de`,sig).then(d=>{if(!ok())return;const x=(d.results||[])[0]||{};if(!t.p){const f=freiesFoto(x);if(f){[t.p,t.k]=f;const b=$('#dB');b.className='bild';b.innerHTML=`<img src="${esc(t.p.replace('/medium.','/large.'))}" alt="${esc(t.n||t.s)}"><span class="ph">${ic('pfote')}Kein Bild</span><span class="kr">Foto: ${esc(fotoK(t.k))}</span>`}}for(const a of x.ancestors||[]){const n=str(a.preferred_common_name,80),s=str(a.name,80);const w=n?n[0].toUpperCase()+n.slice(1)+'\n'+s:s;if(a.rank==='order')kv.Ordnung=s==='Artiodactyla'?'Paarhufer und Wale\n'+s:w;if(a.rank==='family')kv.Familie=w;if(a.id===152871&&!$('#dWal'))$('#dT').insertAdjacentHTML('beforeend','<span id="dWal">Wale</span>')}zeigK();const cs=x.conservation_status;if(cs&&!cs.place)zeigS(STAT[String(cs.status).toUpperCase()])}).catch(()=>{});
+  const pI=json(`${INAT}taxa/${+t.id}?locale=de`,sig).then(d=>{if(!ok())return;const x=(d.results||[])[0]||{};if(t.p&&!t.k){const nr=t.p.match(/photos\/(\d+)/)[1],q=(x.taxon_photos||[]).map(y=>y.photo||{}).concat(x.default_photo||{}).find(y=>String(y.id)===nr);t.k=q&&str(q.attribution,200)||'Urheber bei iNaturalist, Link unter Quellen';$('#dB').insertAdjacentHTML('beforeend',`<span class="kr">Foto: ${esc(fotoK(t.k))}</span>`)}if(!t.p){const f=freiesFoto(x);if(f){[t.p,t.k]=f;const b=$('#dB');b.className='bild';b.innerHTML=`<img src="${esc(t.p.replace('/medium.','/large.'))}" alt="${esc(t.n||t.s)}"><span class="ph">${ic('pfote')}Kein Bild</span><span class="kr">Foto: ${esc(fotoK(t.k))}</span>`}}for(const a of x.ancestors||[]){const n=str(a.preferred_common_name,80),s=str(a.name,80);const w=n?n[0].toUpperCase()+n.slice(1)+'\n'+s:s;if(a.rank==='order')kv.Ordnung=s==='Artiodactyla'?'Paarhufer und Wale\n'+s:w;if(a.rank==='family')kv.Familie=w;if(a.id===152871&&!$('#dWal'))$('#dT').insertAdjacentHTML('beforeend','<span id="dWal">Wale</span>')}zeigK();const cs=x.conservation_status;if(cs&&!cs.place)zeigS(STAT[String(cs.status).toUpperCase()])}).catch(()=>{});
   const pD=wikidata(t.id,t.s,sig).then(d=>{if(!ok())return;wd=d;kv.Gewicht=spanne(d.m0,d.m1,KG);kv.Länge=spanne(d.l0,d.l1,MM);kv.Höhe=spanne(d.h0,d.h1,MM);kv.Spannweite=spanne(d.s0,d.s1,MM);if(+d.al>31e5)kv.Höchstalter=nf.format(Math.round(+d.al/31557600*10)/10)+' Jahre';if(+d.tz>0)kv.Tragzeit='rund '+Math.round(+d.tz/86400)+' Tage';zeigK();zeigS(d.st)}).catch(()=>{});
   let wf=false;const pW=wiki(t.s,sig).catch(e=>{wf=true}).then(async x=>{if(!x){await pD;if(wd.t&&ok())x=await wiki(wd.t,sig).then(y=>{wf=false;return y}).catch(()=>null)}if(!ok())return;w=x;
     if(!x){$('#dX').innerHTML=`<h3>Steckbrief</h3><p class="klein">${wf?'Wikipedia antwortet gerade nicht. Öffne den Steckbrief später noch einmal.':'Zu dieser Art gibt es in der deutschen Wikipedia noch keinen eigenen Artikel.'}</p>`;return}
@@ -538,12 +556,23 @@ async function fuelle(t){if(dAb)dAb.abort();const ab=dAb=new AbortController(),s
   const pM=json(`${INAT}observations/histogram?interval=month_of_year&date_field=observed&quality_grade=research&captive=false&taxon_id=${+t.id}${genau(o)?orteQ(o)[0]:landVon(o)&&landVon(o).i?'&place_id='+landVon(o).i:''}`,sig).then(d=>{if(!ok())return;const m=(d.results&&d.results.month_of_year)||{},v=MONATE.map((_,i)=>int(m[i+1],0,1e9)),mx=Math.max(...v),su=v.reduce((a,b)=>a+b,0);if(su<5)return;const wo=genau(o)?(o.id==='W'?'weltweit':o.id==='P'?'an deinem Standort':'in der Auswahl „'+o.n+'“'):landVon(o)?'in der Auswahl „'+landVon(o).n+'“':'weltweit';
     $('#dM').innerHTML=`<h3>Wann beobachtet</h3><div class="mon" role="img" aria-label="Meiste Beobachtungen im ${MONATE[v.indexOf(mx)]}">${v.map((n,i)=>`<div class="${i+1===monat()?'jetzt':''}"><i style="height:${Math.round(n/mx*100)}%"></i>${MONATE[i][0]}</div>`).join('')}</div><p class="klein" style="margin-top:8px">${zahl(su)} Beobachtungen ${esc(wo)}. Grün ist der aktuelle Monat.</p>`}).catch(()=>{});
   await Promise.all([pI,pD,pW,pM]);if(!ok())return;
-  $('#dQ').innerHTML=`<h3>Quellen</h3><div class="links">${w&&w.u?`<a href="${esc(w.u)}" target="_blank" rel="noopener">Wikipedia</a>`:''}<a href="https://www.inaturalist.org/taxa/${+t.id}?locale=de" target="_blank" rel="noopener">iNaturalist</a></div><p class="klein" style="margin-top:8px">${w?'Texte gekürzt aus der deutschen Wikipedia, Lizenz CC BY-SA 4.0. ':''}Maße aus Wikidata, Fotos und Beobachtungen von iNaturalist.</p>`}
-function blaettern(r){const i=DL.findIndex(x=>x.id===DT.id)+r;if(i<0||i>=DL.length)return;const t=DL[i];ov._von=$(`#lyList .tk[data-id="${t.id}"]`);if(ov._von)ov._von.scrollIntoView({block:'nearest'});fuelle(t);if(!ruhig.matches)sb.animate([{transform:`translateX(${r*60}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});if(LI&&i>DL.length-8&&!lyL.hidden)nachladen().then(()=>{if(DT)DL=gefiltert()})}
-{let x=0,y=0,a=false;sb.addEventListener('touchstart',e=>{a=e.touches.length===1&&!e.target.closest('select');x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true});sb.addEventListener('touchend',e=>{if(!a)return;const p=e.changedTouches[0],dx=p.clientX-x,dy=p.clientY-y;if(Math.abs(dx)>70&&Math.abs(dy)<50){if(x<22&&dx>0)return;blaettern(dx<0?1:-1)}},{passive:true})}
+  $('#dQ').innerHTML=`<h3>Quellen</h3><div class="links">${w&&w.u?`<a href="${esc(w.u)}" target="_blank" rel="noopener">Wikipedia</a>`:''}<a href="https://www.inaturalist.org/taxa/${+t.id}?locale=de" target="_blank" rel="noopener">iNaturalist</a></div><p class="klein" style="margin-top:8px">${w?'Texte gekürzt aus der deutschen Wikipedia, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a>. ':''}Maße aus Wikidata, Fotos und Beobachtungen von iNaturalist.</p>`}
+function blaettern(r,gezogen){if(!gezogen)zugWeg();const i=DL.findIndex(x=>x.id===DT.id)+r;if(i<0||i>=DL.length)return;const t=DL[i];ov._von=$(`#lyList .tk[data-id="${t.id}"]`);if(ov._von)ov._von.scrollIntoView({block:'nearest'});fuelle(t);if(!ruhig.matches&&!gezogen)sb.animate([{transform:`translateX(${r*60}px)`,opacity:.2},{transform:'none',opacity:1}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});if(LI&&i>DL.length-8&&!lyL.hidden)nachladen().then(()=>{if(DT)DL=gefiltert()})}
+/* Steckbrief ziehen: vom linken Rand aus zurück, sonst zum Nachbarn wie ein Karussell */
+let zug=null; // laufende Bewegung {x,r,t,el,f} oder {x,rand,f}, lässt sich jederzeit greifen
+const nachbar=r=>DL[DL.findIndex(x=>x.id===DT.id)+r];
+function zugWeg(){if(!zug)return;if(zug.f)zug.f.halt();if(zug.el)zug.el.remove();zug=null;sb.style.transform='';ov.style.background='';namensleiste()}
+function zugSetz(x){const w=ov.clientWidth,r=x<0?1:-1;if(!zug)zug={};$('#ovT').classList.remove('on');if(zug.rand){x=Math.max(0,x);zug.x=x;sb.style.transform=`translateX(${x}px)`;ov.style.background=`rgba(8,8,11,${.96*(1-x/w)})`;return}
+  if(x&&zug.r!==r){if(zug.el)zug.el.remove();const t=nachbar(r);zug.r=r;zug.t=t;zug.el=null;if(t){const n=document.createElement('div');n.className='nb';n.innerHTML=`<div class="in">${bildH(t.p)}<div class="bd"><h2>${esc(t.n||t.s)}</h2><div class="sci">${t.n?esc(t.s):'Kein deutscher Name bekannt'}</div></div></div>`;ov.insertBefore(n,$('#ovx'));zug.el=n}}
+  zug.x=x;const y=zug.t?x:zaeh(x,w);sb.style.transform=x?`translateX(${y}px)`:'';if(zug.el)zug.el.style.transform=`translateX(${y+r*w}px)`}
+function zugLos(x,v,ok){const w=ov.clientWidth;if(!zug||!x)return zugWeg();if(zug.rand){if(ok&&x+auslauf(v)>w/2)return zuSteckbrief();zug.f=feder(x,v,0,zugSetz,zugWeg);return}
+  const p=x+auslauf(v),r=zug.r,hin=ok&&zug.t&&Math.sign(p)===-r&&Math.abs(p)>w/2;
+  zug.f=feder(x,v,hin?-r*w:0,zugSetz,()=>{const t=hin&&DT&&nachbar(r);zugWeg();if(t)blaettern(r,true)})}
+ziehen(ov,e=>{if(!DT||sb.getAnimations().length)return null;const x0=zug?(zug.f?zug.f.halt():zug.x||0):0;if(!zug&&e.clientX<22)zug={rand:1};if(!zug&&DL.length<2)return null;return{x0,setz:zugSetz,los:zugLos}});
 $('#ovx').onclick=zuSteckbrief;
 /* Ist der Name aus dem Bild gescrollt, steht er in einer Leiste neben dem × */
-sb.addEventListener('scroll',()=>{const h=sb.querySelector('h2');$('#ovT').classList.toggle('on',!!h&&h.getBoundingClientRect().bottom<ov.getBoundingClientRect().top+54)},{passive:true});
+function namensleiste(){const h=sb.querySelector('h2');$('#ovT').classList.toggle('on',!zug&&ov.classList.contains('on')&&!!h&&h.getBoundingClientRect().bottom<ov.getBoundingClientRect().top+54)}
+sb.addEventListener('scroll',namensleiste,{passive:true});
 
 /* ==================== Reiter Arten ==================== */
 let artOrt='W',artAb=null;
@@ -577,7 +606,7 @@ function zeigeGesehen(){const p=$('#pgGesehen'),I=S.items,ids=Object.keys(I),y=p
     l.filter(k=>!(zahlen(ORT[k])||{}).ges).slice(0,8).forEach(k=>ladeZahlen(ORT[k]).then(()=>{if(!p.hidden&&gesAnsicht==='laender'&&(zahlen(ORT[k])||{}).ges)zeigeGesehen()}).catch(()=>{}))}
   p.innerHTML=h+'</div>';p.scrollTop=y;$('#gS').onclick=e=>{const b=e.target.closest('button');if(b){gesAnsicht=b.dataset.v;p.scrollTop=0;zeigeGesehen();kopf()}};if($('#gLos'))$('#gLos').onclick=()=>tab('hier')}
 $('#pgGesehen').addEventListener('click',e=>{const b=e.target.closest('.li');if(!b)return;if(b.dataset.l){const r=b.getBoundingClientRect();return oeffneListe(ORT[b.dataset.l],{x:r.left+30,y:r.top+30})}
-  const I=S.items,al=$$('#pgGesehen .li[data-id]').map(x=>x.dataset.id).filter(i=>I[i]).map(i=>({id:+i,n:I[i].n,s:I[i].s,p:I[i].p,g:I[i].g,k:'iNaturalist, siehe Quellen',e:0,z:0}));steckbrief(al.find(x=>x.id===+b.dataset.id),b,al)});
+  const I=S.items,al=$$('#pgGesehen .li[data-id]').map(x=>x.dataset.id).filter(i=>I[i]).map(i=>({id:+i,n:I[i].n,s:I[i].s,p:I[i].p,g:I[i].g,k:'',e:0,z:0}));steckbrief(al.find(x=>x.id===+b.dataset.id),b,al)});
 
 /* ==================== Reiter Hier ==================== */
 async function punktOrt(la,lo,name){await geoDa;await gebieteDa.catch(()=>{});const l=finde(GEO.l,lo,la),m=l?null:finde(GEO.m,lo,la)||finde(GEO.o,lo,la),g=finde(GEO.r,lo,la)||m;PUNKT={id:'P',n:name||(g?g.n:l?l.n:'Mein Standort'),la,lo,c:[lo,la],l:l?l.id:'',geb:g?g.id:l?l.id:''};LS.set('punkt',{la:+la.toFixed(2),lo:+lo.toFixed(2),n:name||''});return PUNKT}
@@ -608,15 +637,18 @@ function zeigeEbene(el,von){el.hidden=false;if(von){const r=$('#top').offsetHeig
 function unten(){$$('.tb').forEach(b=>{const an=b.dataset.t===TAB;b.classList.toggle('on',an);an?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});const on=$('.tb.on:not(.kugel)'),i=$('.tbi');if(!on)i.style.opacity=0;else{const a=$('.tabbar').getBoundingClientRect(),r=on.getBoundingClientRect();i.style.opacity=1;i.style.setProperty('--l',r.left-a.left+2+'px');i.style.setProperty('--r',a.right-r.right+2+'px')}kopf();topKnopf()}
 function zuListe(){if(LI&&LI.ab)LI.ab.abort();LI=null;lyL.hidden=true;lyL.innerHTML=''}
 function tab(t,still){if(t===TAB&&!still){if(t==='kugel'){if(oben())zuListe();else{auswahl=null;setzeOrt(ERDE);fliege(V.lon,Math.max(-35,Math.min(40,V.lat)),fitR())}unten();return}return zurueck()}
-  if(!ov.hidden){ov.hidden=true;sb.innerHTML='';DT=null}zuListe();for(const k in SEITE)SEITE[k].hidden=k!==t||k==='hier';TAB=t;
-  if(t==='kugel'){if(A.id==='P'){const o=ORT[A.geb]||ERDE;setzeOrt(ERDE);fliege(PUNKT.lo,PUNKT.la,33/RAD)}malen()}if(t==='arten'){if(A.id==='W'||'KO'.includes(A.id[0]))artOrt=A.id;zeigeArten();if($('#aO').options.length)$('#aO').value=artOrt}if(t==='gesehen'||t==='hier')ladeZahlen(ERDE).then(kopf).catch(()=>{});if(t==='gesehen')zeigeGesehen();if(t==='opt')zeigeOpt();if(t==='hier')oeffneHier();unten()}
+  if(!ov.hidden){zugWeg();ov.hidden=true;sb.innerHTML='';DT=null}zuListe();for(const k in SEITE)SEITE[k].hidden=k!==t||k==='hier';TAB=t;
+  if(t==='kugel'){if(A.id==='P'){const o=ORT[A.geb]||ERDE;setzeOrt(ERDE);fliege(PUNKT.lo,PUNKT.la,33/RAD)}malen()}if(t==='arten'){if(A.id==='W'||'KO'.includes(A.id[0]))artOrt=A.id;zeigeArten();if($('#aO').options.length)$('#aO').value=artOrt}if(t==='gesehen')zeigeGesehen();if(t==='opt')zeigeOpt();if(t==='hier')oeffneHier();unten()}
 function zurueck(){const t=oben();if(!t)return;haptic(8);if(t==='dialog')zuDialog();else if(t==='steckbrief')zuSteckbrief();else if(t==='liste'){zuListe();if(TAB==='hier')tab('kugel',true);else{if(TAB==='arten')setzeOrt(ORT[artOrt]);if(TAB==='gesehen')zeigeGesehen();unten()}}else tab('kugel',true);malen()}
 $('.tabbar').onclick=e=>{const b=e.target.closest('.tb');if(b)tab(b.dataset.t)};
 $('#kArt').onclick=()=>{if(oben()==='liste')return zurueck();const r=$('#kArt').getBoundingClientRect();oeffneListe(kopfOrt(),{x:r.left+40,y:r.bottom})};
 const zuGesehen=v=>{if(TAB==='gesehen'&&gesAnsicht===v&&oben()==='gesehen')return zurueck();gesAnsicht=v;tab('gesehen',true)};$('#kGes').onclick=()=>zuGesehen('tiere');$('#kLand').onclick=()=>zuGesehen('laender');
 addEventListener('keydown',e=>{if(e.key==='Escape')zurueck();else if(oben()==='steckbrief'&&e.target.tagName!=='SELECT'){if(e.key==='ArrowRight')blaettern(1);if(e.key==='ArrowLeft')blaettern(-1)}
   if(e.key==='Tab'){const m=!$('#dlg').hidden?$('#dlg'):!ov.hidden?ov:null;if(!m)return;const f=[...m.querySelectorAll('button:not(:disabled),input,select,a[href]')].filter(x=>x.offsetParent);if(!f.length)return;const i=f.indexOf(document.activeElement);if(i<0||(e.shiftKey&&i===0)||(!e.shiftKey&&i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}});
-{let sx=0,sy=0,rand=false;document.addEventListener('touchstart',e=>{const p=e.touches[0];sx=p.clientX;sy=p.clientY;rand=e.touches.length===1&&sx<22&&!!oben()},{passive:true});document.addEventListener('touchend',e=>{if(!rand)return;rand=false;const p=e.changedTouches[0];if(p.clientX-sx>80&&Math.abs(p.clientY-sy)<60)zurueck()},{passive:true})}
+/* Vom linken Rand ziehen geht eine Ebene zurück, die Ebene folgt dem Finger */
+$$('.ly').forEach(l=>{let f=null,x=0;const setz=n=>{x=Math.max(0,n);l.style.transform=x?`translateX(${x}px)`:'';l.style.boxShadow=x?'-12px 0 30px #0009':''},ruhe=()=>{f=null;setz(0)};
+  ziehen(l,e=>{if(f){f.halt();f=null}else if(e.clientX>=22)return null;return{x0:x,setz,los(a,v,ok){if(!a)return ruhe();const w=l.clientWidth;if(ok&&a+auslauf(v)>w/2)f=feder(a,v,w,setz,()=>{ruhe();if(!l.hidden&&ebene()===l&&ov.hidden&&$('#dlg').hidden)zurueck()});else f=feder(a,v,0,setz,ruhe)}}})});
+{const d=$('#dlg'),bx=d.querySelector('.bx'),setz=x=>bx.style.transform=x>0?`translateX(${x}px)`:'';ziehen(d,e=>e.clientX<22?{x0:0,setz,los(a,v,ok){if(ok&&a+auslauf(v)>d.clientWidth/2){setz(0);zuDialog()}else feder(a,v,0,setz)}}:null)}
 const ebene=()=>!lyL.hidden?lyL:Object.values(SEITE).find(x=>!x.hidden);
 function topKnopf(){const e=ebene();$('#totop').classList.toggle('on',!!e&&ov.hidden&&e.scrollTop>700)}
 $$('.ly').forEach(l=>l.addEventListener('scroll',topKnopf,{passive:true}));$('#totop').onclick=()=>{const e=ebene();if(e)e.scrollTo({top:0,behavior:ruhig.matches?'auto':'smooth'})};
